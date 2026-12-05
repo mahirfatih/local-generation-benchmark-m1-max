@@ -28,6 +28,8 @@ model, no download and no network.
 | 10 | every mermaid block, and `mmdc` when a renderer is present | an unclosed diagram, or one that does not render |
 | 11 | [`../docs/diagrams/model-map/`](../docs/diagrams/model-map/) | a poster whose PNG is the wrong width, or that is missing a Hugging Face link the tables publish |
 | 12 | every document that lists models | a profile that was added to the JSON and forgotten in a README, a translation, or the comparison page |
+| 12a | the summary table in each README, row by row, against `profiles/*.json` | a model that the page mentions elsewhere but that is missing from the first table a reader sees — the English README listed eight image rows against the Turkish one's ten |
+| 12b | `SECURITY.md` against every non-permissive licence, and the model-map README against every measured image time | a restricted model the licence-hygiene page never names, or a timing the map draws but its README never quotes |
 | 13 | the model tables and the totals under them | a disk total that no longer equals the sum of the rows it sits under, or two documents claiming different inventories |
 
 ## What is deliberately **not** here

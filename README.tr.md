@@ -33,8 +33,9 @@
 | 09 | [🔁 Çoğaltma](#çoğaltma) | Ölçümü yeniden çalıştırma |
 | 10 | [📂 Depo yapısı](#depo-yapısı) | Dosyalar nerede |
 | 11 | [🔗 Bağlantılar](#bağlantılar) | Yardımcı depo, araçlar, kaynaklar |
-| 12 | [⚠️ Notlar ve sorumluluk reddi](#notlar-ve-sorumluluk-reddi) | Sayıların neyi söyleyip neyi söylemediği |
-| 13 | [📄 Lisans](#lisans) | Dağıtım koşulları |
+| 12 | [🤝 Katkı](#katkı) | Profil nasıl eklenir |
+| 13 | [⚠️ Notlar ve sorumluluk reddi](#notlar-ve-sorumluluk-reddi) | Sayıların neyi söyleyip neyi söylemediği |
+| 14 | [📄 Lisans](#lisans) | Dağıtım koşulları |
 
 <details>
 <summary>🔎 <b>Ölçümlere atla</b></summary>
@@ -224,8 +225,9 @@ Hangi üretim modelinin hangi iş için, ve gerçekten ne kadara mal olduğunu, 
 
 İki harness de modele dokunmadan önce kendini çevrimdışı doğrular:
 `python3 scripts/measure/<paket>.py --selftest`. `test/test.sh` çevrimdışı kapıyı
-çalıştırır ve harness'ların kendi fixture'larıyla anlaştığını kanıtlar. Kapı **17
-isimli kontrol**ten oluşur: 13 numaralı adım ve `1b`, `1c`, `4b`, `4c` alt adımları;
+çalıştırır ve harness'ların kendi fixture'larıyla anlaştığını kanıtlar. Kapı **19
+isimli kontrol**ten oluşur: 13 numaralı adım ve `1b`, `1c`, `4b`, `4c`, `12a`, `12b`
+alt adımları;
 adımların neyi doğruladığı [`test/README.md`](test/README.md) içinde tek tek
 yazılıdır.
 
@@ -458,6 +460,15 @@ Sayıların arkasındaki araçlar ve benchmark'ın metin yarısı:
   arkasındaki CogVideoX-Fun portu.
 - [mlx-gen](https://github.com/lpalbou/mlx-gen) — `mflux-generate*` komutlarını
   getirir, Wan2.2'yi çalıştırır ve ERNIE ile Qwen Image profillerini sürer.
+
+<a id="katkı"></a>
+
+## 🤝 Katkı
+
+Düzeltmeler ve ek veri noktaları memnuniyetle karşılanır — bkz.
+[`CONTRIBUTING.md`](CONTRIBUTING.md). Bir süre ölçtüğü çıktıyla birlikte gelmelidir.
+Push etmeden önce `./test/test.sh` çalıştırın; [`scripts/lint.sh`](scripts/lint.sh)
+tüm linter'ları tek seferde çalıştırır.
 
 <a id="notlar-ve-sorumluluk-reddi"></a>
 

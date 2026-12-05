@@ -21,12 +21,17 @@ one-time `curl` or a runner's own command, not something a script here performs.
 
 ## Licence hygiene is a security-adjacent control
 
-The models here are **not all open**. Two are capped or gated:
+The models here are **not all open**. Four are capped, gated or non-commercial:
 
+- **Anima Turbo** — the Circlestone Labs non-commercial licence. Not open source
+  and not "free to use": it is the **smallest package in the benchmark (4.0 GB)**
+  and the one you **cannot ship at all**, at any revenue. See the Anima case in
+  [`docs/reference/LICENSES.md`](docs/reference/LICENSES.md).
 - **FLUX 3 Image Klein** — the FLUX Kommunity License, commercial output use
   limited to under **US$5M** revenue.
 - **CogVideoX-Fun** — the quant is tagged `apache-2.0`, but its base model is
   under **The CogVideoX License** (academic free, commercial registration-gated).
+  Both the int4 and int8 profiles are affected.
 
 Shipping output from one of these into a commercial product without checking
 [`docs/reference/LICENSES.md`](docs/reference/LICENSES.md) is the mistake this

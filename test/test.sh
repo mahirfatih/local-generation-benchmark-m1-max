@@ -559,6 +559,157 @@ if bad:
 print(f"{len(profiles)} profiles named in all {len(LISTING_DOCS)} listing documents")
 PY
 
+step "12a. Summary tables — every measured profile has a row in both READMEs"
+python3 - <<'PY'
+
+import json, pathlib, re, sys
+
+# Step 12 asks whether a document names a model *anywhere*. That is enough to
+# catch a model missing from a page, but not a model missing from the summary
+# table at the top of it: English README listed Iris-3B Turbo and Boogu Image
+# Turbo in the Models table, the image table, the prose and the mermaid chart,
+# so step 12 passed while the first table a reader sees stopped at eight rows
+# and the Turkish translation had all ten. This step reads the summary table
+# itself, row by row, and requires every image and video profile to have one.
+
+# Which table is the summary? The first one whose header names the layer column.
+HEADERS = (r"^\|\s*Layer\s*\|", r"^\|\s*Katman\s*\|")
+
+# A row's model cell is the third one. Each spelling a row may use for a profile
+# is declared, because a summary table reads best with a human name and the id
+# alone cannot produce it.
+LABELS = {
+    "klein-q4": ["FLUX.2 klein 4B (q4)", "FLUX.2-klein-4B (q4)"],
+    "klein-q8": ["FLUX.2 klein 4B (q8)", "flux2-klein-4b (q8)"],
+    "klein-base-q8": ["FLUX.2 klein 4B Base (q8)", "FLUX.2-klein-base-4B (q8)"],
+    "iris-turbo-q8": ["Iris-3B Turbo (q8)", "Iris 3B Turbo (q8)", "iris-3b-turbo-mflux-q8"],
+    "anima-turbo-q8": ["Anima Turbo (q8)", "anima-turbo-mflux-q8"],
+    "z-image-turbo-q4": ["Z-Image Turbo (q4)", "z-image-turbo-mflux-q4"],
+    "ernie-image-turbo-q8": ["ERNIE Image Turbo (q8)", "ernie-image-turbo-8bit"],
+    "qwen-image-4bit": ["Qwen Image (mixed q4/q8)", "qwen-image-4bit"],
+    "boogu-turbo-q8": ["Boogu Image Turbo (q8)", "boogu-image-turbo-mflux-q8"],
+    "flux3-klein-q8": ["FLUX 3 Image Klein", "flux-3-image-klein-base"],
+    "cogvideox-fun-1.5-5b-inp-q4": ["CogVideoX-Fun V1.5 5B (int4)", "CogVideoX-Fun V1.5 5B (q4)"],
+    "cogvideox-fun-1.5-5b-inp-q8": ["CogVideoX-Fun V1.5 5B (int8)", "CogVideoX-Fun V1.5 5B (q8)"],
+    "wan22-ti2v-5b-q8": ["Wan2.2 TI2V 5B (int8)", "Wan2.2-TI2V-5B (int8)"],
+}
+
+# Every profile the summary must carry. Bonsai is excluded on purpose: it has
+# never produced an image and the summary is a table of measured times.
+SKIP = {"bonsai-image-ternary-2bit"}
+
+profiles = set()
+for source in ("profiles/mflux-profiles.json", "profiles/video-profiles.json"):
+    doc = json.loads(pathlib.Path(source).read_text())
+    profiles |= set(doc["generation_profiles"])
+required = sorted(profiles - SKIP)
+
+
+def summary_cells(path):
+    lines = pathlib.Path(path).read_text().splitlines()
+    start = None
+    for i, line in enumerate(lines):
+        if any(re.match(h, line) for h in HEADERS):
+            start = i
+            break
+    if start is None:
+        return None
+    cells = []
+    for line in lines[start + 2:]:
+        if not line.startswith("|"):
+            break
+        parts = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(parts) >= 3:
+            cells.append(parts[2])
+    return cells
+
+
+bad = []
+for name in ("README.md", "README.tr.md"):
+    cells = summary_cells(name)
+    if cells is None:
+        bad.append(f"{name}: no summary table whose header names the layer column")
+        continue
+    for key in required:
+        probes = LABELS.get(key)
+        if not probes:
+            bad.append(f"{key}: has no LABELS entry, so its summary row cannot be checked")
+            continue
+        if not any(probe in cells for probe in probes):
+            bad.append(f"{name}: summary table has no row for {key} (expected one of {probes})")
+
+if bad:
+    print("\n".join(bad))
+    print("Add the missing row to the summary table, or the spelling the row uses to LABELS.")
+    sys.exit(1)
+print(f"both summary tables carry all {len(required)} measured profiles")
+PY
+
+step "12b. Programme notes — SECURITY.md names every restricted licence, the map README quotes every time"
+python3 - <<'PY'
+
+import json, pathlib, sys
+
+# Two documents describe models without being in step 12's LISTING_DOCS, and both
+# drifted: SECURITY.md still said "Two are capped or gated" while Anima Turbo —
+# non-commercial outright — had been measured for months, and the model map's
+# README walked through every timing except the two newest. This step covers the
+# claims both make, against the data rather than against a memory.
+
+PERMISSIVE = {"apache-2.0", "mit"}
+
+# The prose names a model by architecture, never by profile key, so each restricted
+# profile declares the short form the document uses.
+# Matched on the bullet heading ("**Anima Turbo** —"), not on a bare word: an
+# earlier version accepted "Anima" anywhere, so "See the Anima case" in a
+# neighbouring sentence kept the check green after the bullet was deleted.
+SHORT = {
+    "anima-turbo-q8": ["**Anima Turbo**"],
+    "flux3-klein-q8": ["**FLUX 3 Image Klein**", "**FLUX 3**"],
+    "cogvideox-fun-1.5-5b-inp-q8": ["**CogVideoX-Fun**", "**CogVideoX"],
+    "cogvideox-fun-1.5-5b-inp-q4": ["**CogVideoX-Fun**", "**CogVideoX"],
+}
+
+problems = []
+
+restricted = {}
+for source in ("profiles/mflux-profiles.json", "profiles/video-profiles.json"):
+    for key, prof in json.loads(pathlib.Path(source).read_text())["generation_profiles"].items():
+        lic = (prof.get("license") or "").strip()
+        if lic and lic not in PERMISSIVE:
+            restricted[key] = (lic, prof)
+
+security = pathlib.Path("SECURITY.md").read_text()
+for key in sorted(restricted):
+    lic, prof = restricted[key]
+    handles = [h for h in (prof.get("model"), prof.get("base_model")) if h]
+    if not any(h in security for h in handles + SHORT.get(key, [])):
+        problems.append(f"SECURITY.md does not name {key} ({lic})")
+
+# The model map's README walks through every image timing the poster draws. A
+# figure is the steady-state mean, the rule the READMEs use: drop the first image.
+timings = {}
+for ref in sorted(pathlib.Path("reference").glob("image-benchmark*.json")):
+    for row in json.loads(ref.read_text()).get("rows", []):
+        prof = row.get("profile")
+        secs = [i["seconds"] for i in row.get("images", []) if i.get("ok")]
+        if prof and len(secs) > 1:
+            timings[prof] = round(sum(secs[1:]) / len(secs[1:]), 1)
+
+map_readme = pathlib.Path("docs/diagrams/model-map/README.md").read_text()
+for key, secs in sorted(timings.items()):
+    if key == "bonsai-image-ternary-2bit":
+        continue  # never produced an image; drawn without a bar
+    if f"{secs} s" not in map_readme:
+        problems.append(f"model-map/README.md does not quote {key}'s {secs} s")
+
+if problems:
+    print("\n".join(problems))
+    sys.exit(1)
+print(f"SECURITY.md names all {len(restricted)} restricted profiles; "
+      f"model-map/README.md quotes all {len(timings) - 1} measured image times")
+PY
+
 step "13. Model inventory — the disk total claims add up"
 python3 - <<'PY'
 import pathlib, re, sys

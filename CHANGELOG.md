@@ -6,6 +6,47 @@ date-based snapshots rather than semver releases.
 
 ## [Unreleased]
 
+### Fixed — four documents that had drifted from the models they describe
+
+- **The English README's summary table lost two rows.** Iris-3B Turbo and Boogu
+  Image Turbo were in the Models table, the image table, the prose and the
+  mermaid chart — so step 12, which asks whether a document names a model
+  *anywhere*, still passed — while the first table a reader sees stopped at
+  eight image rows against the Turkish one's ten. Both rows are back, in
+  `s/img` order.
+- **The Turkish README had no Contributing section.** It was the one structural
+  difference between the two READMEs: 14 sections against 15, and a contents
+  table that skipped straight from Links to Notes. Katkı is now section 12, so
+  both contents tables number 14 rows.
+- **`SECURITY.md` said "Two are capped or gated" and named FLUX 3 and
+  CogVideoX.** Anima Turbo is non-commercial outright — the one model here you
+  cannot ship at any revenue — and had been measured since `87604ea` without
+  ever reaching the licence-hygiene page. Now four, with Anima first.
+- **The model map's README walked through every timing except the two newest.**
+  The poster draws ten image rows; the prose quoted eight and called the range
+  an 8× spread. It now quotes 24.1 s for Iris-3B Turbo and 160.8 s for Boogu,
+  and states the 7.8× spread from the fastest row, which is what the poster's
+  own label computes (23.0 s against 180.6 s).
+
+### Added — three gate steps so none of the above can return
+
+- **`12a` reads the summary table row by row.** Step 12 proves a document
+  mentions a model somewhere; that is what let the English table shrink. `12a`
+  requires every measured profile to have a row in both READMEs' summary tables,
+  and excludes Bonsai, which has never produced an image.
+- **`12b` covers the two documents no other step reads.** `SECURITY.md` must
+  name every profile whose licence is not `apache-2.0` or MIT, matched on its
+  bullet heading rather than a bare word — an earlier draft accepted "Anima"
+  anywhere, so a leftover sentence kept it green after the bullet was deleted.
+  The same step requires the model-map README to quote every measured image
+  timing.
+- **`1c` checks the naming guide's profile-id table** against `profiles/*.json`
+  in both directions, and fails when it can see nothing: an empty profile set, a
+  table that no longer parses, fewer than 14 rows, or a duplicated id all fail
+  rather than pass quietly.
+- Verified by injection rather than by a green run: each new step was made to
+  fail on the exact defect it exists for, and to pass once restored.
+
 ## [2026-11-27]
 
 ### Added — two non-FLUX image models measured: Iris-3B Turbo and Boogu Image Turbo

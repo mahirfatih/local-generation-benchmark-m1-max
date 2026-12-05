@@ -66,11 +66,13 @@ here are the two layers oMLX cannot serve:
 | :--- | :--- | :--- | ---: | :--- |
 | **Image** | [mflux](https://github.com/filipstrand/mflux) | FLUX.2 klein 4B (q4) | **23.0 s** | 1024×1024 PNG |
 | Image | mflux | FLUX.2 klein 4B (q8) | 24.0 s | 1024×1024 PNG |
+| Image | mflux | Iris-3B Turbo (q8) | 24.1 s | 1024×1024 PNG |
 | Image | mflux | Anima Turbo (q8) | 36.4 s | 1024×1024 PNG |
 | Image | mflux | Z-Image Turbo (q4) | 95.8 s | 1024×1024 PNG |
 | Image | mflux | FLUX.2 klein 4B Base (q8) | 97.1 s | 1024×1024 PNG |
 | Image | [mlx-gen](https://github.com/lpalbou/mlx-gen) | ERNIE Image Turbo (q8) | 123.5 s | 1024×1024 PNG |
 | Image | [mlx-gen](https://github.com/lpalbou/mlx-gen) | Qwen Image (mixed q4/q8) | 124.9 s | 1024×1024 PNG |
+| Image | mflux | Boogu Image Turbo (q8) | 160.8 s | 1024×1024 PNG |
 | Image | mflux | FLUX 3 Image Klein | 180.6 s | 1024×1024 PNG |
 | **Video** | [VideoX-Fun-mlx](https://github.com/dgrauet/VideoX-Fun-mlx) | CogVideoX-Fun V1.5 5B (int4) | **247.7 s** | 672×384, 5-frame GIF |
 | Video | [mlx-gen](https://github.com/lpalbou/mlx-gen) | Wan2.2 TI2V 5B (int8) | 255.6 s | 480×832, 25-frame MP4 |
@@ -238,8 +240,8 @@ Which generation model for which job, at the seconds it actually cost, in one pi
 
 Both harnesses run offline against themselves before they touch a model:
 `python3 scripts/measure/<suite>.py --selftest`. `test/test.sh` runs the gate and
-proves the harnesses agree with their own fixtures. The gate runs **seventeen named
-checks** — the thirteen numbered steps plus `1b`, `1c`, `4b` and `4c` — covering syntax
+proves the harnesses agree with their own fixtures. The gate runs **nineteen named
+checks** — the thirteen numbered steps plus `1b`, `1c`, `4b`, `4c`, `12a` and `12b` — covering syntax
 and naming, prompt sets, profiles, evidence links, licences, both selftests, the
 reference figures recomputed from the JSON, the Mermaid diagrams, the model map's
 files, PNGs and Hugging Face links, that every profile is named in every document
