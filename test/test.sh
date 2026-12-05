@@ -43,6 +43,41 @@ echo "scripts parse"
 step "1b. Naming — source and data files are kebab-case"
 python3 scripts/checks/check-naming.py
 
+step "1c. Naming — the guide's id-to-repository table matches the profiles"
+python3 - <<'PY'
+import json, pathlib, re, sys
+
+# The naming guide states a rule and then instantiates it: every profile id, the
+# weight repository it names, and what the id drops. A table nobody re-reads
+# goes stale on the next profile, so this step makes it fail instead. It checks
+# both directions - a row that names no profile, a profile with no row - and
+# that each row's repository is the one the profile actually records.
+
+ids = {}
+for path in ("profiles/mflux-profiles.json", "profiles/video-profiles.json"):
+    gens = json.loads(pathlib.Path(path).read_text())["generation_profiles"]
+    for key, prof in gens.items():
+        ids[key] = prof["model"]
+
+guide = pathlib.Path("docs/guides/NAMING.md").read_text()
+rows = dict(re.findall(r"^\| `([a-z0-9][^`]*)` \| `([^`]+)` \|", guide, re.M))
+
+problems = []
+for pid, repo in rows.items():
+    if pid not in ids:
+        problems.append(f"{pid}: named in NAMING.md but is not a profile")
+    elif ids[pid] != repo:
+        problems.append(f"{pid}: NAMING.md says {repo}, the profile records {ids[pid]}")
+for pid in ids:
+    if pid not in rows:
+        problems.append(f"{pid}: a profile with no row in NAMING.md")
+
+if problems:
+    print("\n".join(problems))
+    sys.exit(1)
+print(f"{len(rows)} profile ids in NAMING.md match {len(ids)} profiles and their repositories")
+PY
+
 step "2. Image prompts — every one is complete and the ids are unique"
 python3 - <<'PY'
 import json, pathlib

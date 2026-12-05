@@ -224,8 +224,8 @@ Hangi üretim modelinin hangi iş için, ve gerçekten ne kadara mal olduğunu, 
 
 İki harness de modele dokunmadan önce kendini çevrimdışı doğrular:
 `python3 scripts/measure/<paket>.py --selftest`. `test/test.sh` çevrimdışı kapıyı
-çalıştırır ve harness'ların kendi fixture'larıyla anlaştığını kanıtlar. Kapı **16
-isimli kontrol**ten oluşur: 13 numaralı adım ve `1b`, `4b`, `4c` alt adımları;
+çalıştırır ve harness'ların kendi fixture'larıyla anlaştığını kanıtlar. Kapı **17
+isimli kontrol**ten oluşur: 13 numaralı adım ve `1b`, `1c`, `4b`, `4c` alt adımları;
 adımların neyi doğruladığı [`test/README.md`](test/README.md) içinde tek tek
 yazılıdır.
 

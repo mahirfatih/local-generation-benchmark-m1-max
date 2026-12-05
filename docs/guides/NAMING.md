@@ -65,13 +65,26 @@ weight repository: the id names the model *as measured here*, so it drops the
 publisher, the storage backend and the runner's suffix, which are already fixed by
 the file the profile lives in.
 
+Image profiles, then video. Every one of the fourteen is listed, because the
+table is checked against `profiles/*.json` (see below) and a partial table would
+be a table that passes while missing a row.
+
 | Id | Weight repository | What the id drops |
 | :--- | :--- | :--- |
+| `klein-q4` | `Runpod/FLUX.2-klein-4B-mflux-4bit` | publisher, `FLUX.2-`, `4B`, `mflux` |
 | `klein-q8` | `mflux-community/flux2-klein-4b-mflux-q8` | publisher, `flux2`, `mflux` |
 | `klein-base-q8` | `mflux-community/flux-2-klein-base-4b-mflux-q8` | publisher, `flux-2-`, `4b`, `mflux` |
+| `anima-turbo-q8` | `mflux-community/anima-turbo-mflux-q8` | publisher, `mflux` |
+| `z-image-turbo-q4` | `mflux-community/z-image-turbo-mflux-q4` | publisher, `mflux` |
 | `iris-turbo-q8` | `mflux-community/iris-3b-turbo-mflux-q8` | publisher, `3b`, `mflux` |
 | `boogu-turbo-q8` | `mflux-community/boogu-image-turbo-mflux-q8` | publisher, `image`, `mflux` |
+| `flux3-klein-q8` | `mflux-community/flux-3-image-klein-base-mflux-q8` | publisher, `image`, `base`, `mflux` |
+| `ernie-image-turbo-q8` | `AbstractFramework/ernie-image-turbo-8bit` | publisher, `8bit` |
+| `qwen-image-4bit` | `AbstractFramework/qwen-image-4bit` | publisher |
+| `bonsai-image-ternary-2bit` | `prism-ml/bonsai-image-ternary-4B-mlx-2bit` | publisher, `4B`, `mlx` — the id names the quantisation, not the parameter count |
+| `cogvideox-fun-1.5-5b-inp-q4` | `dgrauet/CogVideoX-Fun-V1.5-5b-InP-mlx-q4` | publisher, `mlx` |
 | `cogvideox-fun-1.5-5b-inp-q8` | `dgrauet/CogVideoX-Fun-V1.5-5b-InP-mlx-q8` | publisher, `mlx` |
+| `wan22-ti2v-5b-q8` | `AbstractFramework/wan2.2-ti2v-5b-diffusers-8bit` | publisher, `diffusers`, `8bit` |
 
 The quantisation suffix (`-q8`, `-q4`, `-2bit`) is kept, because it is the axis
 that differs between two profiles of the same model — `klein-q4` and `klein-q8`,
