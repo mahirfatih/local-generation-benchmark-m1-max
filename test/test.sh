@@ -52,17 +52,46 @@ import json, pathlib, re, sys
 # goes stale on the next profile, so this step makes it fail instead. It checks
 # both directions - a row that names no profile, a profile with no row - and
 # that each row's repository is the one the profile actually records.
+#
+# The check must fail when it can see nothing, not pass quietly. Three guards
+# keep that true: the profile set may not be empty (two files parsed and both
+# came back blank would make every later comparison vacuous); the table must
+# reach MIN_ROWS (a renamed column, a table moved out of this file, or a row
+# whose repository lost its backticks matches nothing, and an empty row set
+# would otherwise only ever report the "profile has no row" side); and ids are
+# collected as a list so a duplicated row is reported instead of being
+# overwritten by dict().
+
+MIN_ROWS = 14  # one per profile; raising this is the point of adding a profile
 
 ids = {}
 for path in ("profiles/mflux-profiles.json", "profiles/video-profiles.json"):
     gens = json.loads(pathlib.Path(path).read_text())["generation_profiles"]
     for key, prof in gens.items():
         ids[key] = prof["model"]
+if not ids:
+    print("no profiles parsed: step 1c cannot check anything")
+    sys.exit(1)
 
 guide = pathlib.Path("docs/guides/NAMING.md").read_text()
-rows = dict(re.findall(r"^\| `([a-z0-9][^`]*)` \| `([^`]+)` \|", guide, re.M))
+table = re.search(r"^\| Id \| Weight repository \|.*?\n((?:\|.*\n)+)", guide, re.M)
+if not table:
+    print("NAMING.md: no 'Id | Weight repository' table found")
+    sys.exit(1)
+pairs = re.findall(r"^\| `([a-z0-9][^`]*)` \| `([^`]+)` \|", table.group(1), re.M)
+rows = dict(pairs)
 
 problems = []
+seen = set()
+for pid, _repo in pairs:
+    if pid in seen:
+        problems.append(f"{pid}: listed twice in the table")
+    seen.add(pid)
+if len(pairs) < MIN_ROWS:
+    problems.append(
+        f"the table yields {len(pairs)} row(s), fewer than the {MIN_ROWS} expected - "
+        "the column order or the backticks around the repository changed"
+    )
 for pid, repo in rows.items():
     if pid not in ids:
         problems.append(f"{pid}: named in NAMING.md but is not a profile")

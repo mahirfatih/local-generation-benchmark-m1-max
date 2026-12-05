@@ -14,7 +14,7 @@ model, no download and no network.
 | :--- | :--- | :--- |
 | 1 | `py_compile` / `ast.parse` over `scripts/` | a syntax error |
 | 1b | [`../scripts/checks/check-naming.py`](../scripts/checks/check-naming.py) | a source or data file that is not kebab-case |
-| 1c | the profile-id table in [`../docs/guides/NAMING.md`](../docs/guides/NAMING.md) | a naming guide that names a profile that does not exist, points an id at the wrong repository, or has no row for a profile that was just added |
+| 1c | the profile-id table in [`../docs/guides/NAMING.md`](../docs/guides/NAMING.md), against `profiles/*.json` | a naming guide that names a profile that does not exist, points an id at the wrong repository, or has no row for a profile that was just added — and a table that reorganised under the checker, or an empty profile set, which would otherwise let the step pass by seeing nothing |
 | 2 | [`../data/image-prompts.json`](../data/image-prompts.json) | a duplicate id, an empty prompt, an undeclared category |
 | 3 | [`../data/video-prompts.json`](../data/video-prompts.json) | the same, for video |
 | 4 | [`../profiles/`](../profiles/) | a profile with no licence, no settings or no command |
