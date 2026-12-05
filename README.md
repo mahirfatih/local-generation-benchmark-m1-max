@@ -245,7 +245,10 @@ checks** â€” the thirteen numbered steps plus `1b`, `1c`, `4b`, `4c`, and `12a`â
 and naming, prompt sets, profiles, evidence links, licences, both selftests, the
 reference figures recomputed from the JSON, the Mermaid diagrams, the model map's
 files, PNGs and Hugging Face links, that every profile is named in every document
-that lists models, and that the disk totals add up.
+that lists models, that the summary table has a row per model, that every
+"smallest / largest package" sentence still describes the actual smallest and
+largest, and that the disk totals add up. See
+[`test/README.md`](test/README.md) for what each step proves.
 Step 6 is coverage rather than keywords: every profile needs a licence row, so a
 non-commercial model cannot be measured and left undocumented. Step 9 reads the
 prose as well as the tables: a figure carrying a unit, or the image headline

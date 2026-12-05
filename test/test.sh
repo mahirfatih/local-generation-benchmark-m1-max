@@ -760,72 +760,122 @@ if problems:
 print("every index page names every document in the directory it indexes")
 PY
 
-step "12d. Size claims — a smallest-package claim matches the on-disk numbers"
+step "12d. Size claims — smallest/largest package claims match the on-disk numbers"
 python3 - <<'PY'
 
 import json, pathlib, re, sys
 
-# "Smallest package" is a claim about the profiles/*.json numbers, and it was
-# wrong in six documents: Anima Turbo was called the smallest on disk in prose
-# and on the poster, while Bonsai Image is 3.6 GB against Anima's 4.0 GB. Bonsai
-# is still downloaded, so the claim could not be rescued by pretending it is not
-# part of the inventory — the honest scope is "smallest *measurable*", because
-# Bonsai has never produced an image and carries no timing row.
+# A size claim - "smallest package", "largest image package" - is a statement
+# about the profiles/*.json numbers, and the smallest one was wrong in six
+# documents: Anima Turbo was called the smallest on disk in prose and on the
+# poster, while Bonsai Image is 3.6 GB against Anima's 4.0 GB. Bonsai is still
+# downloaded, so the claim could not be rescued by pretending it is not part of
+# the inventory - the honest scope is "smallest *measurable*", because Bonsai has
+# never produced an image and carries no timing row.
 #
-# This step reads every "smallest" claim in the prose and checks it against the
-# data. A claim that says "measurable" must match the smallest profile that has a
-# timing row; a claim that does not must match the smallest profile overall, and
-# will therefore fail while Bonsai exists.
+# The step is symmetric. It reads every smallest/largest claim in the prose and
+# the poster and compares the figure beside it with the data, so the day a new
+# profile exceeds Boogu's 20.3 GB or drops below Anima's 4.0 GB, the sentence
+# that disagrees with the JSON fails instead of quietly going stale.
+#
+# A claim's scope has to be read from its own sentence, because the largest and
+# smallest answers differ by scope:
+#   - "measurable" / "ölçülebilir"  -> profiles that have a timing row
+#   - "image" / "görsel"            -> image profiles only
+#   - no qualifier                  -> every profile, image and video
 
 img = json.loads(pathlib.Path("profiles/mflux-profiles.json").read_text())["generation_profiles"]
+vid = json.loads(pathlib.Path("profiles/video-profiles.json").read_text())["generation_profiles"]
+everything = {**img, **vid}
 
-# Which profiles have a timing row at all?
+# Which image profiles have a timing row at all?
 measured = set()
 for ref in pathlib.Path("reference").glob("image-benchmark*.json"):
     for row in json.loads(ref.read_text()).get("rows", []):
         if any(i.get("ok") for i in row.get("images", [])):
             measured.add(row["profile"])
 
-measurable = [(v["on_disk_gb"], k) for k, v in img.items() if k in measured and "on_disk_gb" in v]
-overall = [(v["on_disk_gb"], k) for k, v in img.items() if "on_disk_gb" in v]
-if not measurable or not overall:
-    print("no sizes parsed: step 12d cannot check anything")
-    sys.exit(1)
-small_measurable = min(measurable)
-small_overall = min(overall)
 
-# The figures each claim attaches to its "smallest". A document states the size in
-# GB next to the word, and that figure is what gets compared.
+def sized(pool):
+    return [(v["on_disk_gb"], k) for k, v in pool.items() if "on_disk_gb" in v]
+
+
+# name -> (profile pool, smallest, largest), one entry per scope a claim can take
+SCOPES = {
+    "measurable": (sized({k: v for k, v in img.items() if k in measured})),
+    "image": sized(img),
+    "overall": sized(everything),
+}
+table = {}
+for label, pool in SCOPES.items():
+    if not pool:
+        print(f"no sizes for the {label} scope: step 12d cannot check anything")
+        sys.exit(1)
+    table[label] = (min(pool), max(pool))
+
+# A document states the size in GB next to the word, and that figure is what gets
+# compared. Files that make size claims: the two READMEs, the licence-hygiene
+# page, the three reference pages, the map README, and the poster itself.
 DOCS = ["README.md", "README.tr.md", "SECURITY.md", "docs/reference/COMPARISON.md",
         "docs/reference/LICENSES.md", "docs/reference/PROFILES.md",
-        "docs/diagrams/model-map/README.md"]
+        "docs/diagrams/model-map/README.md", "docs/diagrams/model-map/model-map.html"]
+
+# A floor on how many claims the step must find, so that a pattern that stops
+# matching fails instead of reporting success over an empty set. Nine is the
+# count when this was written; raising it is part of adding a size claim.
+MIN_CLAIMS = 9
+
+# The figure is often bolded — "here at **20.3 GB**" — so the pattern has to step
+# over the emphasis markers. Without this the regex matched nothing, and the step
+# passed on an empty set: the exact failure the step exists to prevent.
+FIGURE = r"\*{0,2}(\d+[.,]\d)\s*GB"
+SMALLEST = re.compile(r"(?:smallest|en küçük)[^.]{0,90}?" + FIGURE, re.I)
+LARGEST = re.compile(r"(?:largest|biggest|en büyük)[^.]{0,90}?" + FIGURE, re.I)
 
 problems = []
+seen = 0
 for name in DOCS:
     # Prose wraps, so a claim and its figure can sit on different lines. Collapse
     # the newlines before matching, or a wrapped claim passes unnoticed.
     text = " ".join(pathlib.Path(name).read_text().split())
-    # English and Turkish both make the claim; "en küçük" is the Turkish form and
-    # "ölçülebilir" the word that scopes it, matching "measurable" above.
-    for m in re.finditer(r"(?:smallest|en küçük)[^.]{0,90}?(\d+[.,]\d)\s*GB", text, re.I):
-        size = float(m.group(1).replace(",", "."))
-        span = text[max(0, m.start() - 120):m.end() + 20]
-        is_measurable = "measurable" in span.lower() or "ölçülebilir" in span.lower()
-        target = small_measurable if is_measurable else small_overall
-        if abs(size - target[0]) > 0.05:
-            problems.append(
-                f"{name}: says {size} GB is the smallest"
-                f"{' measurable' if is_measurable else ''} package, "
-                f"but the smallest is {target[0]} GB ({target[1]})"
-            )
+    for kind, pattern in (("smallest", SMALLEST), ("largest", LARGEST)):
+        for m in pattern.finditer(text):
+            seen += 1
+            size = float(m.group(1).replace(",", "."))
+            span = text[max(0, m.start() - 120):m.end() + 20].lower()
+            if "measurable" in span or "ölçülebilir" in span:
+                scope = "measurable"
+            elif "image" in span or "görsel" in span:
+                scope = "image"
+            else:
+                scope = "overall"
+            target = table[scope][0 if kind == "smallest" else 1]
+            if abs(size - target[0]) > 0.05:
+                qualifier = "" if scope == "overall" else f" {scope}"
+                problems.append(
+                    f"{name}: says {size} GB is the {kind}{qualifier} package, "
+                    f"but the {kind} is {target[0]} GB ({target[1]})"
+                )
+
+# A step that matches nothing passes on nothing. The first version of this one
+# did exactly that: every figure in the prose is bolded, "**20.3 GB**", and the
+# pattern stopped at the asterisks, so all nine claims went unseen while the step
+# reported success. If the counting side ever drops to zero, fail loudly.
+if seen < MIN_CLAIMS:
+    print(f"only {seen} size claim(s) matched, fewer than the {MIN_CLAIMS} expected - "
+          "the wording or the markdown changed under the pattern")
+    sys.exit(1)
 
 if problems:
     print("\n".join(problems))
-    print("Either fix the figure, or scope the claim to 'smallest measurable package'"
-          " if the model it names is the one without a timing row.")
+    print("Fix the figure, or scope the claim - 'measurable' for profiles with a"
+          " timing row, 'image'/'görsel' for the image set only - if that is what"
+          " the sentence means.")
     sys.exit(1)
-print(f"smallest measurable package is {small_measurable[0]} GB ({small_measurable[1]}); "
-      f"smallest overall is {small_overall[0]} GB ({small_overall[1]})")
+print(f"smallest: {table['measurable'][0][0]} GB measurable ({table['measurable'][0][1]}), "
+      f"{table['overall'][0][0]} GB overall ({table['overall'][0][1]}); "
+      f"largest: {table['image'][1][0]} GB image ({table['image'][1][1]}), "
+      f"{table['overall'][1][0]} GB overall ({table['overall'][1][1]})")
 PY
 
 step "13. Model inventory — the disk total claims add up"

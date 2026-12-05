@@ -6,6 +6,30 @@ date-based snapshots rather than semver releases.
 
 ## [Unreleased]
 
+### Added — step 12d checks size claims in both directions
+
+- **The largest-package claim is now gated as well as the smallest.** Step 12d
+  read only "smallest", so `Boogu Image Turbo is the largest image package (20.3
+  GB)` — true today, in six documents — had nothing keeping it true: a profile
+  added tomorrow would leave every one of those sentences wrong with no failure.
+  The step now matches `largest`/`biggest`/`en büyük` as well, and reads the
+  poster HTML along with the seven markdown pages.
+- **A claim's scope is read from its own sentence**, because the answer differs
+  by scope: `measurable`/`ölçülebilir` compares against image profiles with a
+  timing row, `image`/`görsel` against the image set, and an unqualified claim
+  against every profile including video. Today that gives 4.0 GB for the
+  smallest measurable, 3.6 GB for the smallest overall (Bonsai, which has no
+  timing row) and 20.3 GB for the largest, image or overall.
+- **Both directions were rehearsed against the real step**, not assumed: adding
+  a 24.0 GB profile fails the "largest image package" sentences with the new
+  model named, and adding a 2.0 GB profile *with* a timing row fails the
+  "smallest measurable package" sentences. A 2.0 GB profile without a timing row
+  correctly passes, which is the distinction the `measurable` scope exists for.
+- `test/README.md` gained a section on size claims: the three scopes as a table,
+  and what happens to each when a profile is added.
+- `README.md` and `README.tr.md` now say what the newer checks cover instead of
+  only how many there are.
+
 ### Fixed — six documents called Anima Turbo the smallest package, and it is not
 
 - **Anima Turbo is 4.0 GB; Bonsai Image is 3.6 GB.** The claim "smallest package

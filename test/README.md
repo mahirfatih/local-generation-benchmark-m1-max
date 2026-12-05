@@ -31,8 +31,40 @@ model, no download and no network.
 | 12a | the summary table in each README, row by row, against `profiles/*.json` | a model that the page mentions elsewhere but that is missing from the first table a reader sees — the English README listed eight image rows against the Turkish one's ten |
 | 12b | `SECURITY.md` against every non-permissive licence, and the model-map README against every measured image time | a restricted model the licence-hygiene page never names, or a timing the map draws but its README never quotes |
 | 12c | each index page against the directory it indexes | an index that calls itself current while listing three of its four documents — `docs/reference/README.md` never named `ENVIRONMENT.md` |
-| 12d | every "smallest package" claim in the prose and the poster, against `profiles/*.json` | a size claim that describes the wrong model — six documents called Anima Turbo the smallest package on disk at 4.0 GB while Bonsai Image is 3.6 GB; `measurable` must be in the sentence for the claim to exclude an unmeasured profile |
+| 12d | every smallest/largest package claim in the prose and the poster, against `profiles/*.json` | a size claim that describes the wrong model — six documents called Anima Turbo the smallest package on disk at 4.0 GB while Bonsai Image is 3.6 GB; and the day a new profile is measured, a sentence that still names the old smallest or largest |
 | 13 | the model tables and the totals under them | a disk total that no longer equals the sum of the rows it sits under, or two documents claiming different inventories |
+
+## Size claims, and what happens when a model is added
+
+Several pages describe a model by its size on disk: the smallest package, the
+largest image package. Those sentences are facts about
+[`../profiles/`](../profiles/), not prose, so step 12d reads every one of them
+and compares the figure beside the words with the JSON.
+
+The answer depends on **which profiles the sentence is talking about**, so a
+claim is read in its own scope:
+
+| The sentence says | Compared against | Today |
+| :--- | :--- | :--- |
+| `measurable` · `ölçülebilir` | image profiles that have a timing row in `../reference/` | 4.0 GB, `anima-turbo-q8` |
+| `image` · `görsel` | the image profiles only | largest 20.3 GB, `boogu-turbo-q8` |
+| no qualifier | every profile, image and video | smallest 3.6 GB `bonsai-image-ternary-2bit`, largest 20.3 GB `boogu-turbo-q8` |
+
+**When you add a profile**, the step tells you which sentences went stale rather
+than letting them drift, so a model added tomorrow cannot silently leave a page
+claiming the old smallest or largest. In practice:
+
+- a new profile **bigger than Boogu's 20.3 GB** fails every "largest image
+  package" sentence until they name it;
+- a new profile **smaller than Anima's 4.0 GB with a timing row** fails the
+  "smallest measurable package" sentences;
+- a profile with **no timing row** is invisible to the `measurable` scope, which
+  is deliberate: that is exactly the distinction Bonsai needs, since it is
+  downloaded at 3.6 GB but has never produced an image.
+
+Both scenarios were run against the real step before it landed, by adding a
+24.0 GB profile and a 2.0 GB profile with a timing row, and checking that the
+step failed with the model named in the message.
 
 ## What is deliberately **not** here
 
