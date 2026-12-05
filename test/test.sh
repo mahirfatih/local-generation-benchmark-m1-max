@@ -710,6 +710,56 @@ print(f"SECURITY.md names all {len(restricted)} restricted profiles; "
       f"model-map/README.md quotes all {len(timings) - 1} measured image times")
 PY
 
+step "12c. Index pages — every index names every document in the directory it indexes"
+python3 - <<'PY'
+
+import pathlib, sys
+
+# Every index page says "what is in here right now" and then lists the files. The
+# list goes stale the moment a file is added and nobody re-reads the index:
+# docs/reference/README.md named three of the four documents in its own directory
+# since ENVIRONMENT.md was written, and nothing noticed because no step reads an
+# index. This checks both directions for the three directories that have an index.
+
+# (index page, directory it indexes, files that are the index itself or not docs)
+INDEXES = [
+    ("docs/README.md", "docs/reference", {"README.md"}),
+    ("docs/README.md", "docs/guides", {"README.md"}),
+    ("test/README.md", "test", {"README.md"}),
+]
+
+problems = []
+for index, directory, skip in INDEXES:
+    folder = pathlib.Path(directory)
+    if not folder.is_dir():
+        problems.append(f"{directory}: directory does not exist")
+        continue
+    listing = pathlib.Path(index).read_text()
+    for doc in sorted(folder.glob("*.md")):
+        if doc.name in skip:
+            continue
+        if doc.name not in listing:
+            problems.append(f"{index} never names {doc}")
+
+# docs/reference/README.md is an index of its own directory, so it must list every
+# sibling by name — the check above points at docs/README.md, which is the parent
+# index and was correct while the child one was not.
+ref_index = pathlib.Path("docs/reference/README.md")
+if ref_index.exists():
+    text = ref_index.read_text()
+    for doc in sorted(ref_index.parent.glob("*.md")):
+        if doc.name == ref_index.name:
+            continue
+        if doc.name not in text:
+            problems.append(f"docs/reference/README.md never names {doc.name}")
+
+if problems:
+    print("\n".join(problems))
+    print("Add the document to the index, or drop the claim that the index is current.")
+    sys.exit(1)
+print("every index page names every document in the directory it indexes")
+PY
+
 step "13. Model inventory — the disk total claims add up"
 python3 - <<'PY'
 import pathlib, re, sys

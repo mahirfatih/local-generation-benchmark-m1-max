@@ -11,6 +11,9 @@ easy to re-derive.
   and the commands to reproduce a run.
 - [`LICENSES.md`](LICENSES.md) — the terms on each model's output, and the two
   traps: FLUX 3's US$5M revenue cap and the CogVideoX quant's misleading tag.
+- [`ENVIRONMENT.md`](ENVIRONMENT.md) — what it all ran on: the stack from Metal
+  to the harness, a clean-macOS install, which binary each profile calls, and the
+  four failures that look like something else.
 
 ## Provenance of these numbers
 
