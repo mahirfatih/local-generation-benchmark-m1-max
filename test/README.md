@@ -31,6 +31,7 @@ model, no download and no network.
 | 12a | the summary table in each README, row by row, against `profiles/*.json` | a model that the page mentions elsewhere but that is missing from the first table a reader sees — the English README listed eight image rows against the Turkish one's ten |
 | 12b | `SECURITY.md` against every non-permissive licence, and the model-map README against every measured image time | a restricted model the licence-hygiene page never names, or a timing the map draws but its README never quotes |
 | 12c | each index page against the directory it indexes | an index that calls itself current while listing three of its four documents — `docs/reference/README.md` never named `ENVIRONMENT.md` |
+| 12d | every "smallest package" claim in the prose and the poster, against `profiles/*.json` | a size claim that describes the wrong model — six documents called Anima Turbo the smallest package on disk at 4.0 GB while Bonsai Image is 3.6 GB; `measurable` must be in the sentence for the claim to exclude an unmeasured profile |
 | 13 | the model tables and the totals under them | a disk total that no longer equals the sum of the rows it sits under, or two documents claiming different inventories |
 
 ## What is deliberately **not** here

@@ -760,6 +760,74 @@ if problems:
 print("every index page names every document in the directory it indexes")
 PY
 
+step "12d. Size claims — a smallest-package claim matches the on-disk numbers"
+python3 - <<'PY'
+
+import json, pathlib, re, sys
+
+# "Smallest package" is a claim about the profiles/*.json numbers, and it was
+# wrong in six documents: Anima Turbo was called the smallest on disk in prose
+# and on the poster, while Bonsai Image is 3.6 GB against Anima's 4.0 GB. Bonsai
+# is still downloaded, so the claim could not be rescued by pretending it is not
+# part of the inventory — the honest scope is "smallest *measurable*", because
+# Bonsai has never produced an image and carries no timing row.
+#
+# This step reads every "smallest" claim in the prose and checks it against the
+# data. A claim that says "measurable" must match the smallest profile that has a
+# timing row; a claim that does not must match the smallest profile overall, and
+# will therefore fail while Bonsai exists.
+
+img = json.loads(pathlib.Path("profiles/mflux-profiles.json").read_text())["generation_profiles"]
+
+# Which profiles have a timing row at all?
+measured = set()
+for ref in pathlib.Path("reference").glob("image-benchmark*.json"):
+    for row in json.loads(ref.read_text()).get("rows", []):
+        if any(i.get("ok") for i in row.get("images", [])):
+            measured.add(row["profile"])
+
+measurable = [(v["on_disk_gb"], k) for k, v in img.items() if k in measured and "on_disk_gb" in v]
+overall = [(v["on_disk_gb"], k) for k, v in img.items() if "on_disk_gb" in v]
+if not measurable or not overall:
+    print("no sizes parsed: step 12d cannot check anything")
+    sys.exit(1)
+small_measurable = min(measurable)
+small_overall = min(overall)
+
+# The figures each claim attaches to its "smallest". A document states the size in
+# GB next to the word, and that figure is what gets compared.
+DOCS = ["README.md", "README.tr.md", "SECURITY.md", "docs/reference/COMPARISON.md",
+        "docs/reference/LICENSES.md", "docs/reference/PROFILES.md",
+        "docs/diagrams/model-map/README.md"]
+
+problems = []
+for name in DOCS:
+    # Prose wraps, so a claim and its figure can sit on different lines. Collapse
+    # the newlines before matching, or a wrapped claim passes unnoticed.
+    text = " ".join(pathlib.Path(name).read_text().split())
+    # English and Turkish both make the claim; "en küçük" is the Turkish form and
+    # "ölçülebilir" the word that scopes it, matching "measurable" above.
+    for m in re.finditer(r"(?:smallest|en küçük)[^.]{0,90}?(\d+[.,]\d)\s*GB", text, re.I):
+        size = float(m.group(1).replace(",", "."))
+        span = text[max(0, m.start() - 120):m.end() + 20]
+        is_measurable = "measurable" in span.lower() or "ölçülebilir" in span.lower()
+        target = small_measurable if is_measurable else small_overall
+        if abs(size - target[0]) > 0.05:
+            problems.append(
+                f"{name}: says {size} GB is the smallest"
+                f"{' measurable' if is_measurable else ''} package, "
+                f"but the smallest is {target[0]} GB ({target[1]})"
+            )
+
+if problems:
+    print("\n".join(problems))
+    print("Either fix the figure, or scope the claim to 'smallest measurable package'"
+          " if the model it names is the one without a timing row.")
+    sys.exit(1)
+print(f"smallest measurable package is {small_measurable[0]} GB ({small_measurable[1]}); "
+      f"smallest overall is {small_overall[0]} GB ({small_overall[1]})")
+PY
+
 step "13. Model inventory — the disk total claims add up"
 python3 - <<'PY'
 import pathlib, re, sys

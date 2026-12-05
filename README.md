@@ -107,7 +107,7 @@ flowchart TD
     D -->|Yes| G[Wan2.2 TI2V 5B · Apache-2.0 · 255.6 s/clip]
     D -->|No / research| H[cogvideox q4 · 247.7 s/clip · CogVideoX License]
     E --> I[Fast, text renders clean]
-    E4 --> I4[Same speed class, smallest on disk]
+    E4 --> I4[Same speed class, 3.7 GB heavier than q4]
     F --> J[Hands and text look better, 8x slower]
     G --> K[Best licence, 25 frames, 16 fps]
     H --> L[4% faster than q8, both prompt/seed-sensitive]
@@ -240,8 +240,8 @@ Which generation model for which job, at the seconds it actually cost, in one pi
 
 Both harnesses run offline against themselves before they touch a model:
 `python3 scripts/measure/<suite>.py --selftest`. `test/test.sh` runs the gate and
-proves the harnesses agree with their own fixtures. The gate runs **twenty named
-checks** — the thirteen numbered steps plus `1b`, `1c`, `4b`, `4c`, and `12a`–`12c` — covering syntax
+proves the harnesses agree with their own fixtures. The gate runs **twenty-one named
+checks** — the thirteen numbered steps plus `1b`, `1c`, `4b`, `4c`, and `12a`–`12d` — covering syntax
 and naming, prompt sets, profiles, evidence links, licences, both selftests, the
 reference figures recomputed from the JSON, the Mermaid diagrams, the model map's
 files, PNGs and Hugging Face links, that every profile is named in every document
@@ -319,7 +319,7 @@ xychart-beta horizontal
 
 A 4-step distilled 4B model runs ~24 s per 1024×1024 image (the first is slower,
 ~28 s, because the model loads); FLUX 3 at 16 steps and a 5.6B transformer takes
-~180 s. **Anima Turbo** is the smallest package on disk (4.0 GB) and the cheapest
+~180 s. **Anima Turbo** is the smallest measurable package on disk (4.0 GB) and the cheapest
 per step (**4.6 s**), but at 8 steps it still needs 36.4 s an image — the *third*
 fastest, not the first; a small file is not a short wait. **`klein-base`** is the
 distilled `klein`'s non-distilled twin at the same size, and its 97.1 s against
@@ -328,7 +328,7 @@ a *lower* s/step than its distilled sibling (4.9 against 6.0). Z-Image Turbo —
 9-step distilled 6B model, Apache-2.0 — sits between them at **95.8 s**, ~4× slower
 than klein and ~1.9× faster than FLUX 3. Both klein quantisations are within a
 second of each other and the order between them is **not stable**: the 4-bit
-(`klein-q4`, 4.3 GB, the smallest on disk) measured **23.0 s** against the 8-bit
+(`klein-q4`, 4.3 GB, the smaller of the pair on disk) measured **23.0 s** against the 8-bit
 sibling's **24.0 s**, but on the previous run of the same pair the 8-bit was ahead
 by 1.3 s. A ~5 % gap on one machine is run-to-run noise, so read the two as a tie
 and choose on disk and memory, where the 4-bit does win — its saving is storage,

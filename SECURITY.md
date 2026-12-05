@@ -24,7 +24,7 @@ one-time `curl` or a runner's own command, not something a script here performs.
 The models here are **not all open**. Four are capped, gated or non-commercial:
 
 - **Anima Turbo** — the Circlestone Labs non-commercial licence. Not open source
-  and not "free to use": it is the **smallest package in the benchmark (4.0 GB)**
+  and not "free to use": it is the **smallest measurable package on disk (4.0 GB)**
   and the one you **cannot ship at all**, at any revenue. See the Anima case in
   [`docs/reference/LICENSES.md`](docs/reference/LICENSES.md).
 - **FLUX 3 Image Klein** — the FLUX Kommunity License, commercial output use

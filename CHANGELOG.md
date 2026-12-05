@@ -6,6 +6,32 @@ date-based snapshots rather than semver releases.
 
 ## [Unreleased]
 
+### Fixed — six documents called Anima Turbo the smallest package, and it is not
+
+- **Anima Turbo is 4.0 GB; Bonsai Image is 3.6 GB.** The claim "smallest package
+  on disk" was in `README.md`, `README.tr.md`, `SECURITY.md`, `COMPARISON.md`,
+  `LICENSES.md`, the model-map README and the poster itself. Bonsai was added to
+  the profiles (`f3491cc`) before Anima was measured (`87604ea`), so the claim
+  was wrong from the day it was written.
+- **The scope is now "smallest measurable package".** Bonsai is downloaded and
+  listed, so it cannot simply be dropped from the inventory — but it has never
+  produced an image and carries no timing row. Anima is the smallest package with
+  a timing row, so every claim now says *measurable* and the excluded model is
+  named on the poster rather than left implicit.
+- **Two claims were only ambiguous, not wrong.** `klein-q4` was called "the
+  smallest on disk (4.3 GB)" in three places, in sentences comparing it with its
+  8-bit sibling. Those now say "the smaller of the pair", which is what they
+  meant. The `LICENSES.md` heading went from "the smallest file is the one you
+  cannot ship" to "the cheapest file", which is the property that actually makes
+  the point.
+- **Step 12d checks the claim against the data.** It reads every "smallest" claim
+  in the prose and the poster, and requires the figure beside it to be the
+  smallest measurable package when the sentence says *measurable*, or the smallest
+  package overall when it does not — so an unscoped claim fails while Bonsai
+  exists. It reads Turkish as well as English, and collapses line breaks first,
+  because a wrapped claim slipped past the first version.
+- Both poster PNGs were re-rendered from the corrected HTML (2000×6690).
+
 ### Fixed — four documents that had drifted from the models they describe
 
 - **The English README's summary table lost two rows.** Iris-3B Turbo and Boogu

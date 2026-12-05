@@ -106,7 +106,7 @@ flowchart TD
     D -->|Evet| G[Wan2.2 TI2V 5B · Apache-2.0 · 255.6 s/klip]
     D -->|Hayır / araştırma| H[cogvideox q4 · 247.7 s/klip · CogVideoX License]
     E --> I[Hızlı, yazı temiz çıkar]
-    E4 --> I4[Aynı hız sınıfı, diskte en küçük]
+    E4 --> I4[Aynı hız sınıfı, q4'ten 3.7 GB büyük]
     F --> J[El ve yazı daha iyi, 8 kat yavaş]
     G --> K[En iyi lisans, 25 kare, 16 fps]
     H --> L[q8'den %4 hızlı, ikisi de prompt/seed'e duyarlı]
@@ -225,8 +225,8 @@ Hangi üretim modelinin hangi iş için, ve gerçekten ne kadara mal olduğunu, 
 
 İki harness de modele dokunmadan önce kendini çevrimdışı doğrular:
 `python3 scripts/measure/<paket>.py --selftest`. `test/test.sh` çevrimdışı kapıyı
-çalıştırır ve harness'ların kendi fixture'larıyla anlaştığını kanıtlar. Kapı **20
-isimli kontrol**ten oluşur: 13 numaralı adım ve `1b`, `1c`, `4b`, `4c`, `12a`–`12c`
+çalıştırır ve harness'ların kendi fixture'larıyla anlaştığını kanıtlar. Kapı **21
+isimli kontrol**ten oluşur: 13 numaralı adım ve `1b`, `1c`, `4b`, `4c`, `12a`–`12d`
 alt adımları;
 adımların neyi doğruladığı [`test/README.md`](test/README.md) içinde tek tek
 yazılıdır.
@@ -282,7 +282,7 @@ ayarlar [`PROFILES.md`](docs/reference/PROFILES.md) dosyasında.
 
 4 adımlı distile 4B model 1024×1024 görsel başına ~24 s koşar (ilki daha
 yavaş, ~28 s, çünkü model yüklenir); FLUX 3 ise 16 adımda ve 5.6B transformer ile
-~180 s. **Anima Turbo** diskteki en küçük pakettir (4.0 GB) ve adım başına en
+~180 s. **Anima Turbo** diskteki en küçük **ölçülebilir** pakettir (4.0 GB) ve adım başına en
 ucuzudur (**4.6 s**), ama 8 adımda yine de görsel başına 36.4 s ister — *üçüncü*
 en hızlı, birinci değil; küçük dosya kısa bekleme demek değildir. **`klein-base`**
 distile `klein`'in aynı boyuttaki distile olmayan eşidir; 97.1 s'nin 24.0 s'ye

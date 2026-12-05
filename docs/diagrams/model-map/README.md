@@ -12,11 +12,12 @@ what it cost in seconds on this machine.
 
 Two bands, because the two units are not comparable, and each band fastest first.
 Images: seconds per 1024×1024 image
-over mflux and mlx-gen — 23.0 s for FLUX.2 klein (q4, the smallest on disk) and
+over mflux and mlx-gen — 23.0 s for FLUX.2 klein (q4, the smaller of the pair on disk) and
 24.0 s for its 8-bit sibling, a tie rather than a ranking: the two traded places
 between rounds, so a ~5 % gap is noise and disk decides, 24.1 s for Iris-3B Turbo
 (pixel space, no VAE, and inside the klein pair's own noise on a different
-architecture), 36.4 s for Anima Turbo (the smallest package of all), 95.8 s for Z-Image Turbo,
+architecture), 36.4 s for Anima Turbo (the smallest measurable package on disk),
+95.8 s for Z-Image Turbo,
 97.1 s for its non-distilled twin `klein-base`, 123.5 s for ERNIE Image Turbo,
 124.9 s for Qwen Image, 160.8 s for Boogu Image Turbo (the largest package, at
 8 steps) and 180.6 s

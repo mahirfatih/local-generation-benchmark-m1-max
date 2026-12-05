@@ -66,8 +66,8 @@ rules it out. It measured **95.8 s/img** — between klein and FLUX 3.
 **`klein-q4`** — the same FLUX.2 klein 4B as `klein-q8`, with the weights
 quantized one step further: `mlx-affine` 4-bit across the text encoder, transformer
 and VAE, stored in the checkpoint (no `--quantize` flag), on
-`Runpod/FLUX.2-klein-4B-mflux-4bit`. Apache-2.0. It is the smallest profile on
-disk (4.3 GB) and it measured **23.0 s/img**, against the 8-bit sibling's **24.0
+`Runpod/FLUX.2-klein-4B-mflux-4bit`. Apache-2.0. It is the smaller of the two
+klein quantisations on disk (4.3 GB) and it measured **23.0 s/img**, against the 8-bit sibling's **24.0
 s** — but treat the two as a **tie**: on the previous run of the same pair the
 8-bit was 1.3 s ahead. A ~5 % gap between two quantisations of one 4B model on one
 machine is run-to-run noise, and the order changed between rounds. Choose on disk
@@ -81,7 +81,7 @@ guidance 3.5 rather than the profile's 1.0); data in
 
 **`anima-turbo-q8`** — Anima Turbo, a **4.0 GB** community Q8 conversion by
 MFlux-Community of [circlestone-labs/Anima](https://huggingface.co/circlestone-labs/Anima).
-It is the smallest package in the image set and the cheapest per step (**4.6
+It is the smallest measurable package in the image set and the cheapest per step (**4.6
 s/step**), but at **8 steps** it still measured **36.4 s/img** — third fastest,
 not first, because a small file is not the same as a short wait. Its licence is
 the **circlestone-labs non-commercial licence**, *not* Apache-2.0: check

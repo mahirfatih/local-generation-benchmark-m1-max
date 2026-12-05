@@ -68,12 +68,12 @@ All ten were run on eight prompts covering the surfaces that separate image
 models: photorealism, hands, legible text, composition, style. **The klein pair is
 ~8× faster than FLUX 3** and is the one to use unless you need FLUX 3
 specifically. The **two klein quantisations are a tie** — the 4-bit is the
-smallest on disk (4.3 GB) and measured 23.0 s against the 8-bit's 24.0 s this
+smaller of the pair on disk (4.3 GB) and measured 23.0 s against the 8-bit's 24.0 s this
 round, but the previous round of the same pair put the 8-bit 1.3 s ahead, so a
 ~5 % gap is run-to-run noise rather than a ranking. Choose between them on disk
 and memory, where the 4-bit wins: its weights are dequantised on the fly rather
 than narrowing the compute, so the saving is storage, not seconds.
-**Anima Turbo** is the smallest package
+**Anima Turbo** is the smallest measurable package
 on disk (4.0 GB) and the cheapest per step (**4.6 s**), but at 8 steps it still
 needs 36.4 s an image, so it is the *third* fastest, not the first — a small file
 is not a short wait. **`klein-base` is the distilled `klein`'s non-distilled

@@ -65,9 +65,9 @@ License**, which is where the real terms live:
 So the licence *tag* on the quant contradicts the licence that actually applies.
 Follow the base model.
 
-## The Anima case — the smallest file is the one you cannot ship
+## The Anima case — the cheapest file is the one you cannot ship
 
-Anima Turbo is the smallest package in the benchmark (4.0 GB) and has the cheapest
+Anima Turbo is the smallest measurable package on disk (4.0 GB) and has the cheapest
 step at 4.6 s/step, which makes it the obvious first choice until the licence is
 read.
 The upstream model, `circlestone-labs/Anima`, is released under the **Circlestone
