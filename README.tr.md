@@ -225,8 +225,8 @@ Hangi üretim modelinin hangi iş için, ve gerçekten ne kadara mal olduğunu, 
 
 İki harness de modele dokunmadan önce kendini çevrimdışı doğrular:
 `python3 scripts/measure/<paket>.py --selftest`. `test/test.sh` çevrimdışı kapıyı
-çalıştırır ve harness'ların kendi fixture'larıyla anlaştığını kanıtlar. Kapı **21
-isimli kontrol**ten oluşur: 13 numaralı adım ve `1b`, `1c`, `4b`, `4c`, `12a`–`12d`
+çalıştırır ve harness'ların kendi fixture'larıyla anlaştığını kanıtlar. Kapı **23
+isimli kontrol**ten oluşur: 13 numaralı adım ve `1b`, `1c`, `4b`, `4c`, `12a`–`12f`
 alt adımları. Bunların arasında her özet tablonun her model için bir satırı
 olması, her "en küçük / en büyük paket" cümlesinin hâlâ gerçekten en küçük ve en
 büyüğü anlatması ve disk toplamlarının tutması da var; adımların neyi doğruladığı

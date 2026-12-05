@@ -4,98 +4,80 @@ All notable changes to this repository are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses
 date-based snapshots rather than semver releases.
 
-## [Unreleased]
+## [2026-12-06]
 
-### Added — step 12d checks size claims in both directions
+### Added — three gate steps, because four documents had drifted
 
-- **The largest-package claim is now gated as well as the smallest.** Step 12d
-  read only "smallest", so `Boogu Image Turbo is the largest image package (20.3
-  GB)` — true today, in six documents — had nothing keeping it true: a profile
-  added tomorrow would leave every one of those sentences wrong with no failure.
-  The step now matches `largest`/`biggest`/`en büyük` as well, and reads the
-  poster HTML along with the seven markdown pages.
-- **A claim's scope is read from its own sentence**, because the answer differs
-  by scope: `measurable`/`ölçülebilir` compares against image profiles with a
-  timing row, `image`/`görsel` against the image set, and an unqualified claim
-  against every profile including video. Today that gives 4.0 GB for the
-  smallest measurable, 3.6 GB for the smallest overall (Bonsai, which has no
-  timing row) and 20.3 GB for the largest, image or overall.
-- **Both directions were rehearsed against the real step**, not assumed: adding
-  a 24.0 GB profile fails the "largest image package" sentences with the new
-  model named, and adding a 2.0 GB profile *with* a timing row fails the
-  "smallest measurable package" sentences. A 2.0 GB profile without a timing row
-  correctly passes, which is the distinction the `measurable` scope exists for.
-- `test/README.md` gained a section on size claims: the three scopes as a table,
-  and what happens to each when a profile is added.
-- `README.md` and `README.tr.md` now say what the newer checks cover instead of
-  only how many there are.
+- **`12a` reads the summary table row by row.** Step 12 asks whether a document
+  names a model *anywhere*, which is how the English README kept a model in the
+  prose, the per-image table and the mermaid chart while the first table — the
+  one a reader opens — was missing the row. `12a` requires every measured profile
+  to have a row in both READMEs' summary tables, and excludes Bonsai, which has
+  never produced an image.
+- **`12b` covers the two documents no other step reads.** `SECURITY.md` must
+  name every profile whose licence is not `apache-2.0` or MIT, matched on its
+  bullet heading rather than a bare word; and the model-map README must quote
+  every measured image timing.
+- **`1c` checks the naming guide's profile-id table** against
+  [`profiles/`](profiles/) in both directions. It fails when it can see nothing
+  — an empty profile set, a table that no longer parses, fewer than 14 rows, or a
+  duplicated id — because a table check that matches nothing passes on nothing.
+- **`12d` checks every size claim in the prose and the poster** against the
+  profile JSON, in both directions. The scope comes from the sentence:
+  `measurable`/`ölçülebilir` compares against image profiles that have a timing
+  row (4.0 GB, `anima-turbo-q8`), `image`/`görsel` against the image set (20.3 GB,
+  `boogu-turbo-q8`), and an unqualified claim against every profile including
+  video (3.6 GB, `bonsai-image-ternary-2bit`). It reads Turkish as well as
+  English, and counts what it matched: below nine claims it fails rather than
+  reporting success over an empty set.
+- **`12e` keeps the CHANGELOG honest.** This file records date-based snapshots,
+  so it fails when a section is named like a semver release, when two snapshots
+  carry the same date or sit newest-last, and when an `[Unreleased]` entry cites
+  a commit older than the newest snapshot — which is what happened here, where
+  four entries written on 2026-12-06 described work from 2026-11-30.
+- **`12f` keeps the gate count in the prose equal to the gate.** The number of
+  steps is read out of [`test/test.sh`](test/test.sh), and both READMEs must
+  state it; adding a check without updating the sentence that counts them now
+  fails.
 
-### Fixed — six documents called Anima Turbo the smallest package, and it is not
+### Fixed — documents that had drifted from the models they describe
 
-- **Anima Turbo is 4.0 GB; Bonsai Image is 3.6 GB.** The claim "smallest package
-  on disk" was in `README.md`, `README.tr.md`, `SECURITY.md`, `COMPARISON.md`,
-  `LICENSES.md`, the model-map README and the poster itself. Bonsai was added to
-  the profiles (`f3491cc`) before Anima was measured (`87604ea`), so the claim
-  was wrong from the day it was written.
-- **The scope is now "smallest measurable package".** Bonsai is downloaded and
-  listed, so it cannot simply be dropped from the inventory — but it has never
-  produced an image and carries no timing row. Anima is the smallest package with
-  a timing row, so every claim now says *measurable* and the excluded model is
-  named on the poster rather than left implicit.
-- **Two claims were only ambiguous, not wrong.** `klein-q4` was called "the
-  smallest on disk (4.3 GB)" in three places, in sentences comparing it with its
-  8-bit sibling. Those now say "the smaller of the pair", which is what they
-  meant. The `LICENSES.md` heading went from "the smallest file is the one you
-  cannot ship" to "the cheapest file", which is the property that actually makes
-  the point.
-- **Step 12d checks the claim against the data.** It reads every "smallest" claim
-  in the prose and the poster, and requires the figure beside it to be the
-  smallest measurable package when the sentence says *measurable*, or the smallest
-  package overall when it does not — so an unscoped claim fails while Bonsai
-  exists. It reads Turkish as well as English, and collapses line breaks first,
-  because a wrapped claim slipped past the first version.
-- Both poster PNGs were re-rendered from the corrected HTML (2000×6690).
-
-### Fixed — four documents that had drifted from the models they describe
-
-- **The English README's summary table lost two rows.** Iris-3B Turbo and Boogu
-  Image Turbo were in the Models table, the image table, the prose and the
-  mermaid chart — so step 12, which asks whether a document names a model
-  *anywhere*, still passed — while the first table a reader sees stopped at
-  eight image rows against the Turkish one's ten. Both rows are back, in
-  `s/img` order.
-- **The Turkish README had no Contributing section.** It was the one structural
-  difference between the two READMEs: 14 sections against 15, and a contents
-  table that skipped straight from Links to Notes. Katkı is now section 12, so
-  both contents tables number 14 rows.
+- **The English README's summary table had lost two rows.** Iris-3B Turbo and
+  Boogu Image Turbo were in the Models table, the per-image table, the prose and
+  the mermaid chart, while the summary stopped at eight image rows against the
+  Turkish one's ten. Both rows are back, in `s/img` order.
+- **The Turkish README had no Contributing section** — the one structural
+  difference between the two: 14 sections against 15, with a contents table that
+  went straight from Links to Notes. Katkı is now section 12.
 - **`SECURITY.md` said "Two are capped or gated" and named FLUX 3 and
   CogVideoX.** Anima Turbo is non-commercial outright — the one model here you
   cannot ship at any revenue — and had been measured since `87604ea` without
-  ever reaching the licence-hygiene page. Now four, with Anima first.
-- **The model map's README walked through every timing except the two newest.**
-  The poster draws ten image rows; the prose quoted eight and called the range
-  an 8× spread. It now quotes 24.1 s for Iris-3B Turbo and 160.8 s for Boogu,
-  and states the 7.8× spread from the fastest row, which is what the poster's
-  own label computes (23.0 s against 180.6 s).
+  reaching the licence-hygiene page. Now four, with Anima first.
+- **The model map's README quoted eight of the ten timings** and called the range
+  an 8× spread. It now gives 24.1 s for Iris-3B Turbo and 160.8 s for Boogu, and
+  the 7.8× spread the poster's own label computes (23.0 s against 180.6 s).
+- **`docs/reference/README.md` did not index `ENVIRONMENT.md`**, which is the one
+  gap `12c` exists for. Both poster PNGs were re-rendered from the corrected HTML
+  (2000×6690).
 
-### Added — three gate steps so none of the above can return
+### Fixed — the smallest package is Bonsai at 3.6 GB, not Anima at 4.0 GB
 
-- **`12a` reads the summary table row by row.** Step 12 proves a document
-  mentions a model somewhere; that is what let the English table shrink. `12a`
-  requires every measured profile to have a row in both READMEs' summary tables,
-  and excludes Bonsai, which has never produced an image.
-- **`12b` covers the two documents no other step reads.** `SECURITY.md` must
-  name every profile whose licence is not `apache-2.0` or MIT, matched on its
-  bullet heading rather than a bare word — an earlier draft accepted "Anima"
-  anywhere, so a leftover sentence kept it green after the bullet was deleted.
-  The same step requires the model-map README to quote every measured image
-  timing.
-- **`1c` checks the naming guide's profile-id table** against `profiles/*.json`
-  in both directions, and fails when it can see nothing: an empty profile set, a
-  table that no longer parses, fewer than 14 rows, or a duplicated id all fail
-  rather than pass quietly.
-- Verified by injection rather than by a green run: each new step was made to
-  fail on the exact defect it exists for, and to pass once restored.
+- **Six documents called Anima Turbo the smallest package on disk**, including
+  the poster itself. Bonsai Image was added to the profiles (`f3491cc`) before
+  Anima was measured (`87604ea`), so the claim was wrong from the day it was
+  written. The pages affected were `README.md`, `README.tr.md`, `SECURITY.md`,
+  `COMPARISON.md`, `LICENSES.md` and the model-map README.
+- **The claim is now "smallest measurable package".** Bonsai is downloaded and
+  listed, so it stays in the inventory — but it has never produced an image and
+  carries no timing row, because it does not run on stock `mlx-gen 0.38.0` (see
+  the Bonsai entry under [2026-11-27]). Anima is the smallest profile that has
+  been timed, so every claim now says *measurable*, and the poster names the
+  excluded model rather than leaving it implicit.
+- **`klein-q4` is "the smaller of the pair", not "the smallest on disk".** Three
+  sentences called it the smallest at 4.3 GB while making a point about its 8-bit
+  sibling; that is what they meant. The `LICENSES.md` heading moved from "the
+  smallest file is the one you cannot ship" to "the cheapest file", which is the
+  property that makes the point.
 
 ## [2026-11-27]
 

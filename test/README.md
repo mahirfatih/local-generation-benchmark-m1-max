@@ -32,6 +32,8 @@ model, no download and no network.
 | 12b | `SECURITY.md` against every non-permissive licence, and the model-map README against every measured image time | a restricted model the licence-hygiene page never names, or a timing the map draws but its README never quotes |
 | 12c | each index page against the directory it indexes | an index that calls itself current while listing three of its four documents — `docs/reference/README.md` never named `ENVIRONMENT.md` |
 | 12d | every smallest/largest package claim in the prose and the poster, against `profiles/*.json` | a size claim that describes the wrong model — six documents called Anima Turbo the smallest package on disk at 4.0 GB while Bonsai Image is 3.6 GB; and the day a new profile is measured, a sentence that still names the old smallest or largest |
+| 12e | [`../CHANGELOG.md`](../CHANGELOG.md) — section names, dates, and the age of `[Unreleased]` entries | a release numbered like semver, two snapshots sharing a date, and an `[Unreleased]` entry that cites a commit older than the newest snapshot — which is how four entries written on 2026-12-06 came to describe work from 2026-11-30 |
+| 12f | how many `step` calls [`test.sh`](test.sh) makes, against the count both READMEs state | a gate that grew while the prose still described the old one, which nothing else notices: the suite passes and the reader is told the gate covers less than it does |
 | 13 | the model tables and the totals under them | a disk total that no longer equals the sum of the rows it sits under, or two documents claiming different inventories |
 
 ## Size claims, and what happens when a model is added
@@ -86,6 +88,22 @@ gates what it can gate offline; it does not pretend to reproduce a GPU.
 The consecutive steps are what CI runs — see
 [`../.github/workflows/ci.yml`](../.github/workflows/ci.yml) — so a pull request
 that breaks a link or a figure fails before review.
+
+## Keeping the record, and the count
+
+`12e` and `12f` are the two steps that watch the gate watching itself.
+
+**`[Unreleased]` holds what changed since the last snapshot, nothing else.** This
+repository does not issue versions, so a dated section is the release: when the
+work is done, move its entries under a new `## [YYYY-MM-DD]` heading and leave
+the file with no open section. `12e` fails if an `[Unreleased]` entry cites a
+commit older than the newest snapshot, because that entry belongs in the
+snapshot it was written for. It also rejects semver headings and out-of-order
+dates.
+
+**Adding a step means editing one sentence.** `12f` counts the `step` calls in
+[`test.sh`](test.sh) and requires both READMEs to state the same number, so a
+check cannot be added while the prose keeps advertising the old gate.
 
 ## Full lint
 

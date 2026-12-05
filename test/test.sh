@@ -878,6 +878,201 @@ print(f"smallest: {table['measurable'][0][0]} GB measurable ({table['measurable'
       f"{table['overall'][1][0]} GB overall ({table['overall'][1][1]})")
 PY
 
+step "12e. CHANGELOG — an open section records this session, not last month"
+
+python3 - <<'PY'
+"""A CHANGELOG drifts in three ways, and all three end with a reader misled.
+
+- An entry goes into a section that is already closed. [Unreleased] is what
+  changed *since* the last snapshot; an entry dated before that snapshot
+  belongs in it. Keep a Changelog says the same thing: a release moves the
+  entries out and starts Unreleased empty again.
+- A snapshot keeps the name this file promised it would not use: semver.
+- The file numbers its sections and nothing verifies the numbering, so the
+  next snapshot can be added above the previous one or with a date that has
+  already been used.
+"""
+import datetime
+import pathlib
+import re
+import sys
+
+text = pathlib.Path("CHANGELOG.md").read_text()
+sections = list(re.finditer(r"^## \[(.+?)\]\s*$", text, re.M))
+if not sections:
+    print("CHANGELOG.md has no '## [section]' heading at all")
+    sys.exit(1)
+
+MIN_SECTIONS = 2
+if len(sections) < MIN_SECTIONS:
+    print(f"only {len(sections)} section heading(s), fewer than the {MIN_SECTIONS} expected - "
+          "the headings changed shape under the pattern")
+    sys.exit(1)
+
+problems = []
+dates = []
+for i, m in enumerate(sections):
+    name = m.group(1).strip()
+    end = sections[i + 1].start() if i + 1 < len(sections) else len(text)
+    body = text[m.end():end]
+    if name.lower() == "unreleased":
+        continue
+    try:
+        day = datetime.date.fromisoformat(name)
+    except ValueError:
+        problems.append(f"section [{name}] is neither 'Unreleased' nor an ISO date - "
+                        "this file records date-based snapshots, not semver releases")
+        continue
+    dates.append((day, name))
+    if day > datetime.date.today():
+        problems.append(f"[{name}] is in the future - a changelog records what "
+                        "happened, and a date ahead of today makes the newest "
+                        "snapshot unreviewable")
+
+# Newest first is how the file reads; dates must also be unique.
+for (a, an), (b, bn) in zip(dates, dates[1:]):
+    if b >= a:
+        problems.append(f"[{bn}] is not older than [{an}] - snapshots read newest first "
+                        "and one date is one snapshot")
+
+# An [Unreleased] entry that predates the newest snapshot is in the wrong section.
+# One snapshot is enough to check this, which is why there is no ">= 2" guard:
+# the first version had one, and it quietly disabled the whole check, because
+# today there is exactly one dated snapshot.
+if dates:
+    last = dates[0][0]
+    unreleased = next((m for m in sections if m.group(1).strip().lower() == "unreleased"), None)
+    if unreleased:
+        end = sections[sections.index(unreleased) + 1].start() if len(sections) > 1 else len(text)
+        open_body = text[unreleased.end():end]
+        stale = []
+        for h in re.finditer(r"\b([0-9a-f]{7})\b", open_body):
+            sha = h.group(1)
+            try:
+                import subprocess
+                out = subprocess.run(["git", "log", "-1", "--format=%ad", "--date=short", sha, "--"],
+                                     capture_output=True, text=True, timeout=10)
+            except Exception:
+                continue
+            stamp = out.stdout.strip()
+            if out.returncode != 0 or not stamp:
+                continue
+            try:
+                when = datetime.date.fromisoformat(stamp)
+            except ValueError:
+                continue
+            if when <= last:
+                stale.append(f"{sha} ({stamp})")
+        if stale:
+            problems.append(
+                "[Unreleased] cites " + ", ".join(stale) + f", which predate the [{last.isoformat()}] "
+                "snapshot - an entry in the open section is something that changed after it, so "
+                "either move the entry down or date the snapshot that contains it")
+
+if problems:
+    print("\n".join(problems))
+    sys.exit(1)
+print(f"{len(sections)} sections, newest snapshot [{dates[0][1]}], open section clean")
+PY
+
+step "12f. The gate count in the prose is the number of steps in this file"
+
+python3 - <<'PY'
+"""A gate that grows while the documents keep describing the old one.
+
+Adding a check means editing test/test.sh and, in the same commit, any sentence
+that states how many checks there are. Nothing else notices if the second half
+is forgotten: the suite still passes, and a reader is told the gate covers less
+than it does. The count is read from this file rather than typed, so the only
+thing that can be wrong is the prose.
+"""
+import pathlib
+import re
+import sys
+
+sh = pathlib.Path("test/test.sh").read_text()
+UNITS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight",
+         "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen",
+         "sixteen", "seventeen", "eighteen", "nineteen"]
+TENS = {2: "twenty", 3: "thirty", 4: "forty", 5: "fifty", 6: "sixty",
+        7: "seventy", 8: "eighty", 9: "ninety"}
+# Reading the sentence needs the reverse direction: word -> number.
+NUMBER_WORDS = {w: n for n, w in enumerate(UNITS)}
+NUMBER_WORDS.update({w: n * 10 for n, w in TENS.items()})
+
+
+def spell(n):
+    if n < 20:
+        return UNITS[n]
+    if n < 100:
+        tens, unit = divmod(n, 10)
+        return TENS[tens] + ("-" + UNITS[unit] if unit else "")
+    raise ValueError(n)
+
+
+steps = re.findall(r'^step "([^"]+)"', sh, re.M)
+if not steps:
+    print("no 'step' calls found in test/test.sh - the pattern or the file changed")
+    sys.exit(1)
+
+MIN_STEPS = 20
+if len(steps) < MIN_STEPS:
+    print(f"only {len(steps)} steps found, fewer than the {MIN_STEPS} expected - "
+          "the step headings changed shape under the pattern")
+    sys.exit(1)
+
+total = len(steps)
+# The numbered steps (1..N) and the lettered sub-steps (1b, 12d, ...).
+numbered = [s for s in steps if re.match(r"^\d+\.", s)]
+sub = [s for s in steps if re.match(r"^\d+[a-z]\.", s)]
+if len(numbered) + len(sub) != total:
+    print("a step heading is neither 'N.' nor 'Na.': "
+          + ", ".join(s.split(".")[0] for s in steps
+                      if not re.match(r"^\d+[a-z]?\.", s)))
+    sys.exit(1)
+
+problems = []
+for name in ("README.md", "README.tr.md"):
+    # Prose wraps, so the phrase and its number can sit on different lines.
+    text = " ".join(pathlib.Path(name).read_text().split())
+
+    # Both sentences put the count in the four words before the phrase — "the
+    # gate runs **twenty-one named checks**", "Kapı **21 isimli kontrol**ten
+    # oluşur" — and the bold is not a usable delimiter, since the English one
+    # bolds the whole phrase while the Turkish one closes on "kontrol". So read
+    # the nearest number-like token instead of matching a shape.
+    phrase = re.search(r"\b(?:named checks?|isimli kontrol)", text, re.I)
+    if not phrase:
+        problems.append(f"{name}: no '... named checks' sentence found, so the count is "
+                        f"unstated and cannot be checked (this file has {total})")
+        continue
+
+    got = None
+    for token in list(reversed(text[:phrase.start()].split()[-4:])) + text[phrase.end():].split()[:2]:
+        # "twenty-one" arrives as "**twenty-one"; 21 arrives as "21".
+        bare = re.sub(r"[^A-Za-z0-9\-]", "", token).lower()
+        if bare.isdigit():
+            got = int(bare)
+        elif bare in NUMBER_WORDS:
+            got = NUMBER_WORDS[bare]
+        elif "-" in bare:
+            tens, _, unit = bare.partition("-")
+            if tens in NUMBER_WORDS and unit in NUMBER_WORDS:
+                got = NUMBER_WORDS[tens] + NUMBER_WORDS[unit]
+        if got is not None:
+            break
+
+    if got is None:
+        problems.append(f"{name}: the sentence beside 'named checks' states no number")
+    elif got != total:
+        problems.append(f"{name}: says {got} named checks, this file has {total}")
+
+if problems:
+    print("\n".join(problems))
+    sys.exit(1)
+print(f"{total} steps ({len(numbered)} numbered + {len(sub)} sub-steps), both READMEs agree")
+PY
+
 step "13. Model inventory — the disk total claims add up"
 python3 - <<'PY'
 import pathlib, re, sys
