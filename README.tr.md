@@ -156,7 +156,11 @@ flowchart TD
 | Görsel aracı | **mflux** — native-MLX difüzyon CLI'si, prompt başına bir süreç |
 | Video aracı | **VideoX-Fun-mlx** (CogVideoX-Fun), **mlx-gen** (Wan2.2) |
 | Ölçüm | Görsellerde PNG IHDR, kliplerde **`ffprobe`** |
+| Cihaz | **her model tamamen GPU'da çalışır** — hiçbir profilde CPU modu yok; bkz. [PROFILES](docs/reference/PROFILES.md#what-runs-on-the-gpu-and-what-does-not) |
 | Eşzamanlılık | **aynı anda tek GPU işi** — harness başka bir iş varsa başlamayı reddeder |
+
+CPU'da yalnızca model dışı işler döner: prompt tokenisation, zamanlama, dosya ve
+PNG yazımı, `ffprobe`. Buradaki saniyeler modelin, harness'ın değil.
 
 Tam model önemli, o yüzden tarif edilmek yerine adıyla veriliyor — aşağıdaki
 süreler 32 çekirdekli GPU'ya ve 400 GB/s bellek bant genişliğine karşıdır. Burada
@@ -268,8 +272,8 @@ Hangi üretim modelinin hangi iş için, ve gerçekten ne kadara mal olduğunu, 
 
 İki harness de modele dokunmadan önce kendini çevrimdışı doğrular:
 `python3 scripts/measure/<paket>.py --selftest`. `test/test.sh` çevrimdışı kapıyı
-çalıştırır ve harness'ların kendi fixture'larıyla anlaştığını kanıtlar. Kapı **23
-isimli kontrol**ten oluşur: 13 numaralı adım ve `1b`, `1c`, `4b`, `4c`, `12a`–`12f`
+çalıştırır ve harness'ların kendi fixture'larıyla anlaştığını kanıtlar. Kapı **24
+isimli kontrol**ten oluşur: 13 numaralı adım ve `1b`, `1c`, `4b`, `4c`, `4d`, `12a`–`12f`
 alt adımları. Bunların arasında her özet tablonun her model için bir satırı
 olması, her "en küçük / en büyük paket" cümlesinin hâlâ gerçekten en küçük ve en
 büyüğü anlatması ve disk toplamlarının tutması da var; adımların neyi doğruladığı

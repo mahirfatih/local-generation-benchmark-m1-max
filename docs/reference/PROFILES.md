@@ -12,6 +12,33 @@ holding both would have to guess which of them a setting belongs to.
 
 See [`COMPARISON.md`](COMPARISON.md) for how the two layers compare.
 
+## What runs on the GPU, and what does not
+
+**Every model in this repository runs entirely on the GPU. None of them offers a
+CPU mode, and none of these runs used one.** The ten profiles split by which tool
+drives them, not by which processor they use.
+
+| Profiles | Tool | Device |
+| :--- | :--- | :--- |
+| `klein-q4`, `klein-q8`, `klein-base-q8`, `flux3-klein-q8`, `z-image-turbo-q4`, `anima-turbo-q8`, `iris-turbo-q8`, `boogu-turbo-q8` | mflux | GPU |
+| `bonsai-image-ternary-2bit`, `ernie-image-turbo-q8`, `qwen-image-4bit`, `wan22-ti2v-5b-q8` | mlx-gen | GPU |
+| `cogvideox-fun-1.5-5b-inp-q8`, `cogvideox-fun-1.5-5b-inp-q4` | VideoX-Fun-mlx | GPU |
+
+**Why this is the whole answer, and not a shortcut.** All three tools are MLX
+programs, and MLX defaults to the GPU on Apple Silicon: `mx.default_device()`
+returns `Device(gpu, 0)` on this machine. No profile passes `--device` or any
+equivalent, because no CLI here has one — checked against every `invoke` template
+in `profiles/`, where no device flag appears.
+
+**The one thing that leaves the GPU is memory, not work.** `bonsai-image-ternary-2bit`
+offloads its 4-bit text encoder **after** prompt encoding, so the denoising loop
+keeps only the transformer and VAE resident. That is a residency decision about
+unified memory, not a move to the CPU: the encoder ran on the GPU when it ran.
+
+**What the CPU does, which is not a model.** Prompt tokenisation, the timeline and
+file I/O, PNG encoding and `ffprobe` all sit outside MLX. The seconds in this
+repository are the model's, not the harness's.
+
 ## Image generation — a separate layer (mflux)
 
 The image models are run by

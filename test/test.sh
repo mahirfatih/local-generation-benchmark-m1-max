@@ -149,6 +149,44 @@ for name, path in (("image", "profiles/mflux-profiles.json"),
     print(f"{name}: {len(gens)} profiles, each with a licence, settings and a command")
 PY
 
+step "4d. Profiles — every profile states its device, and no invoke contradicts it"
+python3 - <<'PY'
+
+import json, pathlib, sys
+
+# "Which models run on CPU?" had no answer in the repository. Every one of them
+# runs on the GPU — MLX defaults to it and no CLI here takes a device flag — but
+# that was a fact about three external tools, inferred rather than recorded, and
+# a profile file that does not say it leaves the reader to guess.
+#
+# The field is required on every profile, and an invoke template that carries a
+# device flag which disagrees with it is a finding: the day a profile gains
+# `--device cpu` without changing its declared device, the file would be lying.
+
+DEVICE_FLAGS = ("--device", "--cpu", "--gpu", "-d")
+problems, seen = [], 0
+for source in ("profiles/mflux-profiles.json", "profiles/video-profiles.json"):
+    for key, prof in json.loads(pathlib.Path(source).read_text())["generation_profiles"].items():
+        seen += 1
+        device = prof.get("device")
+        if device not in ("gpu", "cpu"):
+            problems.append(f"{key}: device is {device!r}, expected 'gpu' or 'cpu'")
+            continue
+        invoke = prof.get("invoke") or []
+        for arg in invoke:
+            if str(arg) in DEVICE_FLAGS and device != "cpu":
+                problems.append(f"{key}: declares device={device} but its invoke passes {arg}")
+
+# A step that matches nothing passes on nothing.
+if seen < 14:
+    problems.append(f"only {seen} profiles read; expected 14")
+
+if problems:
+    print("\n".join(problems))
+    sys.exit(1)
+print(f"all {seen} profiles declare a device, and none contradicts its invoke")
+PY
+
 step "4b. Profiles — a source link names the profile's own model"
 python3 - <<'PY'
 import json, pathlib

@@ -153,6 +153,7 @@ flowchart TD
 | Image tool | **mflux** — native-MLX diffusion CLI, one process per prompt |
 | Video tool | **VideoX-Fun-mlx** (CogVideoX-Fun), **mlx-gen** (Wan2.2) |
 | Measurement | PNG IHDR for images, **`ffprobe`** for clips |
+| Device | **every model runs entirely on the GPU** — no profile has a CPU mode; see [PROFILES](docs/reference/PROFILES.md#what-runs-on-the-gpu-and-what-does-not) |
 | Concurrency | **one GPU job at a time** — the harnesses refuse to start beside another |
 
 The exact model matters, so it is named rather than described — the 32-core GPU
@@ -267,8 +268,8 @@ Which generation model for which job, at the seconds it actually cost, in one pi
 
 Both harnesses run offline against themselves before they touch a model:
 `python3 scripts/measure/<suite>.py --selftest`. `test/test.sh` runs the gate and
-proves the harnesses agree with their own fixtures. The gate runs **twenty-three named
-checks** — the thirteen numbered steps plus `1b`, `1c`, `4b`, `4c`, and `12a`–`12f` — covering syntax
+proves the harnesses agree with their own fixtures. The gate runs **twenty-four named
+checks** — the thirteen numbered steps plus `1b`, `1c`, `4b`, `4c`, `4d`, and `12a`–`12f` — covering syntax
 and naming, prompt sets, profiles, evidence links, licences, both selftests, the
 reference figures recomputed from the JSON, the Mermaid diagrams, the model map's
 files, PNGs and Hugging Face links, that every profile is named in every document

@@ -49,6 +49,20 @@ date-based snapshots rather than semver releases.
 - **`ENVIRONMENT.md` gains the same table at its top.** It documented the stack
   from Metal upward and never said whose Metal it was.
 
+### Added — every profile says whether it runs on CPU or GPU
+
+- **The question had no answer in the repository.** All fourteen profiles run
+  entirely on the GPU — the three tools are MLX programs and `mx.default_device()`
+  returns `Device(gpu, 0)` — but that was a fact about three external tools,
+  inferred rather than recorded, and nothing said it. Every profile now carries
+  `"device": "gpu"`, and [`PROFILES.md`](docs/reference/PROFILES.md) has a section
+  with the full table, why there is no CPU mode to switch to, and what does run on
+  the CPU (tokenisation, I/O, PNG encoding, `ffprobe` — not a model).
+- **Gate step 4d enforces it.** A profile with no device, or one that declares
+  `gpu` while its `invoke` passes a device flag, is a finding — verified by adding
+  `--device` to Bonsai's template and watching it fail. The gate's own step count
+  moved 23 → 24, and step 12f caught both READMEs still saying 23.
+
 ### Added — the documentation says which question each page answers
 
 - **`docs/README.md` is a map, not a list.** It now separates the folders by the
