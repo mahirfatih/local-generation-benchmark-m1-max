@@ -436,6 +436,19 @@ for path, body in blocks:
         except ValueError:
             print(f"{path}: a bar is not a number: {bars.group(1)}")
             bad += 1
+# The two READMEs are editions of one page, so a diagram in one and not the
+# other is a reader in that language getting a shorter page. It happened twice:
+# both bar charts were missing from the Turkish page, and then the architecture
+# flowchart, while the decision flowchart had been translated all along.
+def diagrams(path):
+    text = pathlib.Path(path).read_text() if pathlib.Path(path).exists() else ""
+    return text.count("```mermaid")
+
+en, tr = diagrams("README.md"), diagrams("README.tr.md")
+if en != tr:
+    print(f"README.md has {en} mermaid diagrams, README.tr.md has {tr}")
+    bad += 1
+
 print(f"{len(blocks)} mermaid blocks checked for structure and bar/label counts")
 sys.exit(1 if bad else 0)
 PY

@@ -200,6 +200,19 @@ export PATH="$HOME/Sites/.mlxgen-venv/bin:$PATH"
 Aynı anda tek GPU işi: başka bir `mflux`, `mlxgen` veya `quick_infer` süreci
 yaşıyorsa harness başlamayı reddeder — ikisi 64 GB birleşik belleğe sığmaz.
 
+```mermaid
+flowchart TB
+    A[Prompt] --> B{Katman?}
+    B -->|Görsel| C[mflux-generate-flux2 / flux3]
+    B -->|Video| D[quick_infer.py / mlxgen]
+    C --> E[MLX 0.32.4]
+    D --> E
+    E --> F[Metal GPU · M1 Max 32 çekirdek]
+    F --> G[Birleşik bellek 64 GB]
+    G --> H[Diskte PNG / GIF]
+    H --> I[ffprobe / PNG IHDR doğrulama]
+```
+
 **API yok, hesap yok, çağrı başına fatura yok.** Her model diskten yüklenir.
 
 <a id="modeller"></a>
