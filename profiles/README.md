@@ -3,6 +3,13 @@
 The settings each generation layer runs with — the machine-readable source of
 the tables in [`../docs/reference/PROFILES.md`](../docs/reference/PROFILES.md).
 
+These describe models executed on Apple's [MLX](https://github.com/ml-explore/mlx)
+framework by [mflux](https://github.com/filipstrand/mflux),
+[mlx-gen](https://github.com/lpalbou/mlx-gen) and
+[VideoX-Fun-mlx](https://github.com/dgrauet/VideoX-Fun-mlx). A profile is a run
+recipe, not a model: it names the weights, the size, the steps and the sampling
+settings that the harness and the CLI both read.
+
 | File | Layer | Tool |
 | :--- | :--- | :--- |
 | [`mflux-profiles.json`](mflux-profiles.json) | Image | [`mflux`](https://github.com/filipstrand/mflux) for most; [`mlx-gen`](https://github.com/lpalbou/mlx-gen) for `bonsai-image-ternary-2bit`, `ernie-image-turbo-q8` and `qwen-image-4bit` |

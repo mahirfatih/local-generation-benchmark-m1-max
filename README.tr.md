@@ -1,10 +1,21 @@
 # Local Image and Video Generation on an Apple M1 Max 64GB
 
 [![Platform](https://img.shields.io/badge/platform-Apple%20Silicon%20(arm64)-000?logo=apple&logoColor=white)](#donanım--yazılım)
+[![MLX](https://img.shields.io/badge/runtime-Apple%20MLX-000)](https://github.com/ml-explore/mlx)
 [![mflux](https://img.shields.io/badge/image-mflux-blue)](https://github.com/filipstrand/mflux)
+[![mlx-gen](https://img.shields.io/badge/image%20%2F%20video-mlx--gen-blue)](https://github.com/lpalbou/mlx-gen)
 [![VideoX-Fun-mlx](https://img.shields.io/badge/video-VideoX--Fun--mlx-blue)](https://github.com/dgrauet/VideoX-Fun-mlx)
-[![Outputs](https://img.shields.io/badge/outputs-80%20PNG%20%2B%2018%20clips-purple)](evidence/)
+[![Outputs](https://img.shields.io/badge/outputs-88%20PNG%20%2B%2018%20clips-purple)](evidence/)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+**Apple Silicon'da yerel görsel ve video modelleri için bir deneme ve ölçüm
+reposu.** Buradaki her model Apple'ın [MLX](https://github.com/ml-explore/mlx)
+çatısı üzerinde, üç MLX inference aracından biriyle çalışır —
+[mflux](https://github.com/filipstrand/mflux),
+[mlx-gen](https://github.com/lpalbou/mlx-gen) ve
+[VideoX-Fun-mlx](https://github.com/dgrauet/VideoX-Fun-mlx) — ve her biri sabit
+bir prompt seti üzerinde ölçülür; çıktısı da depoya konur ki o saniyelerin neyi
+satın aldığını görebilesin.
 
 | 🎯 Amaç | 🧩 Motorlar | 📊 Kanıt | ⚖️ Lisans |
 | :---: | :---: | :---: | :---: |
@@ -54,8 +65,22 @@
 
 ## 📖 Genel bakış
 
-İki katmanda **on dört model** — görsel ve video — hepsi bu tek makinede uçtan
-uca ölçülmüş ve çıktıları depoya konmuş:
+Bu repo, **Apple'ın MLX çatısı üzerinde çalışan görsel ve video modellerini**
+deneyip ölçer. Kendi başına bir çatı değildir ve hiçbir şey eğitmez: her model
+yayınlanmış bir ağırlık paketidir, üç MLX inference aracından biriyle çalıştırılır
+ve M1 Max'te uçtan uca ölçülür.
+
+| Ne | Hangisi |
+| :--- | :--- |
+| Çalışma zamanı | Apple [MLX](https://github.com/ml-explore/mlx) — Metal üzerindeki tensor katmanı |
+| Görsel motorları | [mflux](https://github.com/filipstrand/mflux), [mlx-gen](https://github.com/lpalbou/mlx-gen) |
+| Video motorları | [VideoX-Fun-mlx](https://github.com/dgrauet/VideoX-Fun-mlx), [mlx-gen](https://github.com/lpalbou/mlx-gen) |
+| Modeller | 11 görsel, 3 video — 14 ağırlık paketi, diskte ~145 GB |
+| Ne ölçülüyor | Görsel ve klip başına süre, model yüklemesi dahil |
+| Neyle kanıtlanıyor | [`evidence/`](evidence/) altında 88 PNG ve 18 klip |
+
+İki katmanda **on dört model**, her biri bu tek makinede uçtan uca ölçülmüş ve
+çıktısı depoya konmuş:
 
 | Katman | Araç | Model | Süre | Çıktı |
 | :--- | :--- | :--- | ---: | :--- |

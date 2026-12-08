@@ -1,7 +1,10 @@
 # evidence
 
 The runs, committed so a claim can be checked by looking rather than by trusting
-a number.
+a number. Each page records one image or video model on Apple's MLX framework,
+run through [mflux](https://github.com/filipstrand/mflux),
+[mlx-gen](https://github.com/lpalbou/mlx-gen) or
+[VideoX-Fun-mlx](https://github.com/dgrauet/VideoX-Fun-mlx).
 
 | Page | Layer | What is in it |
 | :--- | :--- | :--- |

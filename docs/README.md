@@ -1,6 +1,10 @@
 # docs
 
-The written record behind the numbers. The top-level
+The written record behind the numbers. This repository tries out and measures
+**image and video models running on Apple's MLX framework** — through
+[mflux](https://github.com/filipstrand/mflux), 
+[mlx-gen](https://github.com/lpalbou/mlx-gen) and
+[VideoX-Fun-mlx](https://github.com/dgrauet/VideoX-Fun-mlx). The top-level
 [`README.md`](../README.md) is the quick tour; start here when you want the
 reasoning behind a figure, a setting or a licence reading.
 

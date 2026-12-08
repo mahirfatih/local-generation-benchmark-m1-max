@@ -1,10 +1,20 @@
 # Local Image and Video Generation on an Apple M1 Max 64GB
 
 [![Platform](https://img.shields.io/badge/platform-Apple%20Silicon%20(arm64)-000?logo=apple&logoColor=white)](#hardware--software)
+[![MLX](https://img.shields.io/badge/runtime-Apple%20MLX-000)](https://github.com/ml-explore/mlx)
 [![mflux](https://img.shields.io/badge/image-mflux-blue)](https://github.com/filipstrand/mflux)
+[![mlx-gen](https://img.shields.io/badge/image%20%2F%20video-mlx--gen-blue)](https://github.com/lpalbou/mlx-gen)
 [![VideoX-Fun-mlx](https://img.shields.io/badge/video-VideoX--Fun--mlx-blue)](https://github.com/dgrauet/VideoX-Fun-mlx)
-[![Outputs](https://img.shields.io/badge/outputs-80%20PNG%20%2B%2018%20clips-purple)](evidence/)
+[![Outputs](https://img.shields.io/badge/outputs-88%20PNG%20%2B%2018%20clips-purple)](evidence/)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+**A testbed for local image and video models on Apple Silicon.** Every model here
+runs on Apple's [MLX](https://github.com/ml-explore/mlx) framework through one of
+three MLX inference tools — [mflux](https://github.com/filipstrand/mflux),
+[mlx-gen](https://github.com/lpalbou/mlx-gen) and
+[VideoX-Fun-mlx](https://github.com/dgrauet/VideoX-Fun-mlx) — and each one is
+measured, over a fixed prompt set, with its output committed so you can look at
+what the seconds bought.
 
 | 🎯 Purpose | 🧩 Engines | 📊 Evidence | ⚖️ License |
 | :---: | :---: | :---: | :---: |
@@ -54,11 +64,22 @@
 
 ## 📖 Overview
 
-**Local image and video generation on an Apple M1 Max — measured, and the output
-committed so you can look at it.**
+This repository tries out and measures **image and video models that run on
+Apple's MLX framework**. It is not a framework of its own and it trains nothing:
+each model is a published weight package, executed by one of three MLX inference
+tools and timed end to end on an M1 Max.
 
-Fourteen models across two layers — image and video — each timed end to end on one
-machine and each with its output committed:
+| What | Which |
+| :--- | :--- |
+| Runtime | Apple [MLX](https://github.com/ml-explore/mlx) — the tensor layer over Metal |
+| Image engines | [mflux](https://github.com/filipstrand/mflux), [mlx-gen](https://github.com/lpalbou/mlx-gen) |
+| Video engines | [VideoX-Fun-mlx](https://github.com/dgrauet/VideoX-Fun-mlx), [mlx-gen](https://github.com/lpalbou/mlx-gen) |
+| Models | 11 image, 3 video — 14 weight packages, ~145 GB on disk |
+| What is measured | Seconds per image and per clip, model load included |
+| What backs it | 88 PNGs and 18 clips committed under [`evidence/`](evidence/) |
+
+Fourteen models across two layers, each timed end to end on one machine and each
+with its output committed:
 
 | Layer | Tool | Model | Time | Output |
 | :--- | :--- | :--- | ---: | :--- |
