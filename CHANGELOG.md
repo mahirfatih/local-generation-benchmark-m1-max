@@ -6,6 +6,35 @@ date-based snapshots rather than semver releases.
 
 ## [2026-12-08]
 
+### Fixed — two model sizes, and two blind spots in the gate
+
+- **CogVideoX q8 was 15 GB in five tables and 16 GB in the data; Wan2.2 was 17 GB
+  in five and 16.9 GB in the data.** The total was right within rounding
+  (144.2 against 145.1), so gate step 13 passed: it compared each table's sum with
+  that document's own sentence, never a row with the profile it names. Both errors
+  nearly cancelled, which is exactly how a size error hides. Every row is now
+  compared against `profiles/*.json`, and the totals read ~145 GB.
+- **`scripts/checks/` was missing from two indexes.** `check-naming.py` existed,
+  gate step 1b called it, and `scripts/README.md` — the index of its own directory
+  — never named it. Step 12c only ever globbed `*.md`, so it saw documents and not
+  directories. It now checks both, and it immediately found `render/` missing too.
+
+### Removed — every mention of oMLX
+
+- **oMLX removed from every document it was not earning its place in.** It appeared
+  38 times across 24 files, wrapped around the opening paragraph, an entire
+  comparison table in `COMPARISON.md`, and a sentence in the header of every
+  generated evidence page. None of it belonged here: this repository measures
+  image and video generation and nothing else. The gate never caught it because no
+  step asks whether a sentence is about the right project.
+- **The opening paragraph now says what the repository is** — fourteen models
+  across two layers, each timed end to end — instead of introducing a text server
+  first.
+- **The evidence-page header changed at its source.** That sentence was emitted by
+  `image-benchmark.py` and `video-benchmark.py`, so the scripts and their eleven
+  committed pages were corrected together; editing only the pages would have
+  restored the sentence on the next run.
+
 ### Added — Bonsai Image is measured, and the tables stop excluding it
 
 - **`bonsai-image-ternary-2bit` has a timing row.** It was the last profile the

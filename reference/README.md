@@ -27,9 +27,9 @@ runner's `Saved N frames` line is unreliable and the file is not.
 ## Two conventions, both checked
 
 - **Paths are repository-relative** (`evidence/images/klein-q8--text-poster.png`),
-  never an absolute path from the machine that ran it. The split out of the text
-  repository left a frozen `/Users/.../omlx-m1-max-benchmark/...` path in two of
-  these files; step 9 now fails if it happens again.
+  never an absolute path from the machine that ran it. A frozen
+  `/Users/...` path survived in two of these files once; step 9 now fails if it
+  happens again.
 - **`s/img` is the mean after the first image** (the first pays the one-time
   model load), and **`s/clip` is the mean of all clips**. Step 9 recomputes both
   and fails if a document quotes a figure the data does not support.

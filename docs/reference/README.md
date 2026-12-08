@@ -32,7 +32,4 @@ as a table heading names it) must be one the data produces, while a clip's
 length, a per-step cost and a range bound are derived numbers and are left
 alone. A superseded figure survives only on a line that says it is old. The
 CHANGELOG and the dated run reports under `evidence/` are exempt, because they
-record what the figures were on their date. The text numbers — tokens per
-second, coding, hallucination, red-team — are in the
-[companion repository](https://github.com/mahirfatih/omlx-m1-max-benchmark);
-oMLX cannot generate an image or a clip, which is why they are apart.
+record what the figures were on their date.

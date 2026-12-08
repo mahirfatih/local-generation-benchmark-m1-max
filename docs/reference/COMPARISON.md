@@ -5,18 +5,10 @@ one-shot command per prompt, no account and no per-call bill. This page is the
 single place to answer "which local model, for what", with every figure traced to
 the run file it came from.
 
-**Neither layer runs on oMLX.** oMLX is a text server; images run through
-[mflux](https://github.com/filipstrand/mflux) and video through
-[VideoX-Fun-mlx](https://github.com/dgrauet/VideoX-Fun-mlx) (or
-[mlx-gen](https://github.com/lpalbou/mlx-gen) for the Wan2.2 layer). The text
-benchmark lives in its own repository; this one is only the generation layers,
-measured on the same M1 Max.
-
-| | This repository | The text benchmark |
-| :--- | :--- | :--- |
-| Repository | [`Local Image and Video Generation on an Apple M1 Max 64GB`](https://github.com/mahirfatih/local-generation-benchmark-m1-max) | [`omlx-m1-max-benchmark`](https://github.com/mahirfatih/omlx-m1-max-benchmark) |
-| Layers | Image (mflux), video (VideoX-Fun-mlx / mlx-gen) | Text (oMLX) |
-| Numbers | Seconds per image, per clip, `ffprobe`/PNG verified | tok/s, coding, format, context, hallucination, red-team |
+Images run through [mflux](https://github.com/filipstrand/mflux), video through
+[VideoX-Fun-mlx](https://github.com/dgrauet/VideoX-Fun-mlx) and
+[mlx-gen](https://github.com/lpalbou/mlx-gen) — mflux and mlx-gen for the image
+rows, VideoX-Fun-mlx and mlx-gen for the clips, all measured on one M1 Max.
 
 ## At a glance
 
@@ -25,6 +17,7 @@ measured on the same M1 Max.
 | **Image** | `flux2-klein-4b` (q4) | mflux | Apache-2.0 | **23.0 s** | 1024×1024, 4 steps |
 | Image | `flux2-klein-4b` (q8) | mflux | Apache-2.0 | 24.0 s | 1024×1024, 4 steps |
 | Image | `iris-3b-turbo` (q8) | mflux | Apache-2.0 | 24.1 s | 1024×1024, 4 steps |
+| Image | `bonsai-image-ternary` (2-bit) | mlx-gen | Apache-2.0 | 28.4 s | 1024×1024, 4 steps |
 | Image | `anima-turbo` (q8) | mflux | **Circlestone non-commercial** | 36.4 s | 1024×1024, 8 steps |
 | Image | `z-image-turbo` | mflux | Apache-2.0 | 95.8 s | 1024×1024, 9 steps |
 | Image | `flux2-klein-base-4b` (q8) | mflux | Apache-2.0 | 97.1 s | 1024×1024, **20 steps** |
@@ -47,9 +40,9 @@ on this machine.
 
 ## Image generation — a separate layer
 
-Text runs through oMLX; images run through [mflux](https://github.com/filipstrand/mflux),
-a different tool. One `mflux-generate-*` process per prompt, wall clock, the
-written PNG checked.
+Images run through [mflux](https://github.com/filipstrand/mflux), or through
+`mlxgen` for the profiles that carry their own `invoke`. One process per prompt,
+wall clock, the written PNG checked.
 
 | Model | Licence | s/img | s/step | Steps | Size |
 | :--- | :--- | ---: | ---: | ---: | :--- |

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """How fast does a local video model render, and what file does it actually write?
 
-The text benchmark measures tokens per second through oMLX; the image benchmark
+The image benchmark
 measures FLUX images through mflux. This measures the third layer: local **video**
 generation, run by an MLX video tool — [`mlx-gen`](https://github.com/lpalbou/mlx-gen)
 for Wan2.2, or [`VideoX-Fun-mlx`](https://github.com/dgrauet/VideoX-Fun-mlx) for
-CogVideoX-Fun. Both are **separate tools** from oMLX, and separate from mflux.
+CogVideoX-Fun. Both are **separate tools** from mflux.
 
 Each prompt is one runner process; the harness times it end to end and then asks
 **ffprobe** what the written file actually is — duration, resolution, frame count,
@@ -317,8 +317,8 @@ def selftest():
 def render(date, rows):
     lines = ["# Video generation — seconds per clip", "",
              f"**Date:** {date}. One runner process per prompt, through an MLX video "
-             "tool (`mlx-gen` or `VideoX-Fun-mlx`), which is separate from the oMLX "
-             "text server and from the mflux image layer. Time is end-to-end wall "
+             "tool (`mlx-gen` or `VideoX-Fun-mlx`), which is separate from the mflux "
+             "image layer. Time is end-to-end wall "
              "clock, **model load included**. Each output is probed with `ffprobe`, "
              "so the size and length are read from the file, not the log.", ""]
     lines.append("| Model (profile) | Licence | Prompt | s/clip | Output | Frames | fps | Codec | OK |")

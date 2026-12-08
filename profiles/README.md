@@ -8,10 +8,8 @@ the tables in [`../docs/reference/PROFILES.md`](../docs/reference/PROFILES.md).
 | [`mflux-profiles.json`](mflux-profiles.json) | Image | [`mflux`](https://github.com/filipstrand/mflux) for most; [`mlx-gen`](https://github.com/lpalbou/mlx-gen) for `bonsai-image-ternary-2bit`, `ernie-image-turbo-q8` and `qwen-image-4bit` |
 | [`video-profiles.json`](video-profiles.json) | Video | [`VideoX-Fun-mlx`](https://github.com/dgrauet/VideoX-Fun-mlx), [`mlx-gen`](https://github.com/lpalbou/mlx-gen) |
 
-**These are not oMLX profiles.** oMLX serves text and cannot run a diffusion
-model, so there is no `omlx-profiles.json` here and an image or video entry in
-one would target a server that cannot use it. The text profiles live in the
-[companion repository](https://github.com/mahirfatih/omlx-m1-max-benchmark).
+**These are generation profiles, and only generation profiles.** Each entry drives
+one diffusion or video CLI on this machine; none of them describes a text model.
 
 ## Shape
 

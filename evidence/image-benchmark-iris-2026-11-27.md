@@ -1,6 +1,6 @@
 # Image generation — seconds per image
 
-**Date:** 2026-11-27. One `mflux-generate-*` process per prompt, run through [mflux](https://github.com/filipstrand/mflux), which is separate from the oMLX text server. Time is end-to-end wall clock, **model load included** (the CLI is one-shot).
+**Date:** 2026-11-27. One `mflux-generate-*` process per prompt, run through [mflux](https://github.com/filipstrand/mflux). Time is end-to-end wall clock, **model load included** (the CLI is one-shot).
 
 | Model (profile) | Licence | Image | s/img | s/step | Size | OK |
 |---|---|---:|---:|---:|---|:---:|

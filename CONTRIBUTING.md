@@ -71,10 +71,10 @@ per-image figures makes the base model look slow for the wrong reason.
 ## Which layer does my change belong to?
 
 - **Images or video** — here.
-- **Text, tokens per second, coding, hallucination, red-team** — the companion
-  repository, [`mahirfatih/omlx-m1-max-benchmark`](https://github.com/mahirfatih/omlx-m1-max-benchmark).
-  Nothing text-related belongs in this repository: oMLX cannot generate an image
-  or a clip, which is why the two were split apart.
+- **Text, tokens per second, coding, hallucination, red-team** — a separate
+  repository. Nothing text-related belongs in this one: no image or clip timing
+  here comes from a text model, and mixing the two units into one table would
+  make both unreadable.
 
 ## This repository is the source; the app is a consumer
 

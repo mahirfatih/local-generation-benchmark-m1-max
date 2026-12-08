@@ -1,7 +1,7 @@
 {
   "generated_at": "2026-11-12",
   "tool": "mlx-gen / VideoX-Fun-mlx",
-  "note": "Sanitized video-generation profiles for local Apple-Silicon inference. This is a third layer, separate from the oMLX text profiles (omlx-profiles.json) and the mflux image profiles (mflux-profiles.json): oMLX serves text LLMs, mflux the FLUX images, and these two tools the video models. No API keys or secrets included.",
+  "note": "Sanitized video-generation profiles for local Apple-Silicon inference. This is the video layer, separate from the mflux image profiles (mflux-profiles.json): mflux runs the FLUX images, and these two tools the video models. No API keys or secrets included.",
   "generation_profiles": {
     "wan22-ti2v-5b-q8": {
       "name": "wan22-ti2v-5b-q8",
@@ -44,7 +44,7 @@
       "accepts_input_image": true,
       "license": "apache-2.0",
       "license_note": "Apache-2.0, inherited from the base model. No output restrictions beyond the licence's own terms.",
-      "model_note": "mlx-gen resolves a model from an alias, a Hugging Face repo id, or a local directory. The local form needs the family hint: `mlxgen capabilities --model ~/models/AbstractFramework/wan2.2-ti2v-5b-diffusers-8bit --family wan` reports `wan.text-video`, so routing works. What the probe does NOT prove is that the 8-bit quantisation in that folder loads - oMLX's quantisation scheme and mlx-gen's expectations may differ, and only a real run settles it. The Hugging Face cache copy is incomplete and should be ignored.",
+      "model_note": "mlx-gen resolves a model from an alias, a Hugging Face repo id, or a local directory. The local form needs the family hint: `mlxgen capabilities --model ~/models/AbstractFramework/wan2.2-ti2v-5b-diffusers-8bit --family wan` reports `wan.text-video`, so routing works. What the probe does NOT prove is that the 8-bit quantisation in that folder loads - the uploader's quantisation scheme and mlx-gen's expectations may differ, and only a real run settles it. The Hugging Face cache copy is incomplete and should be ignored.",
       "local_path": "~/models/AbstractFramework/wan2.2-ti2v-5b-diffusers-8bit",
       "also_on_disk": "~/.cache/huggingface/hub/models--Wan-AI--Wan2.2-TI2V-5B-Diffusers (incomplete: model_index.json plus unfinished blobs; do not use)",
       "on_disk_gb": 16.9,

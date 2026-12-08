@@ -1,7 +1,7 @@
 {
   "generated_at": "2026-11-12",
   "tool": "mflux",
-  "note": "Sanitized mflux profiles for local image generation. This is a separate layer from the oMLX profiles in omlx-profiles.json: oMLX serves the text LLMs, mflux runs the diffusion models. No API keys or secrets included.",
+  "note": "Sanitized mflux profiles for local image generation. mflux runs the diffusion models; this file carries only image settings. No API keys or secrets included.",
   "generation_profiles": {
     "klein-q8": {
       "name": "klein-q8",

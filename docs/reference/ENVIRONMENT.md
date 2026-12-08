@@ -26,9 +26,8 @@ the software half: the stack, the install, and the four things people get wrong.
 
 MLX is the runtime, not the engine: it knows how to run a matmul on the GPU, not
 what a FLUX transformer is. The engines are the three Python packages in row 3.
-Nothing in rows 1–5 is `llama.cpp`, `ollama`, or GGUF — those serve text models,
-and text models live in the
-[companion repository](https://github.com/mahirfatih/omlx-m1-max-benchmark).
+Nothing in rows 1–5 is `llama.cpp`, `ollama`, or GGUF: every engine here loads
+model weights directly on MLX.
 
 ## Install, from a clean macOS
 
@@ -94,7 +93,7 @@ and `mlxgen capabilities` confirms the routing before a run costs you 20 minutes
 
 ## Models
 
-Weights are read from disk, never from an API. Roughly 144 GB for everything
+Weights are read from disk, never from an API. Roughly 145 GB for everything
 measured here — the same total the [README](../../README.md) states.
 
 | Model | Local size |
@@ -110,9 +109,9 @@ measured here — the same total the [README](../../README.md) states.
 | `AbstractFramework/ernie-image-turbo-8bit` | 11.5 GB |
 | `AbstractFramework/qwen-image-4bit` | 16.2 GB |
 | `prism-ml/bonsai-image-ternary-4B-mlx-2bit` | 3.6 GB |
-| `dgrauet/CogVideoX-Fun-V1.5-5b-InP-mlx-q8` | 15 GB |
+| `dgrauet/CogVideoX-Fun-V1.5-5b-InP-mlx-q8` | 16 GB |
 | `dgrauet/CogVideoX-Fun-V1.5-5b-InP-mlx-q4` | 13 GB |
-| `AbstractFramework/wan2.2-ti2v-5b-diffusers-8bit` | 17 GB |
+| `AbstractFramework/wan2.2-ti2v-5b-diffusers-8bit` | 16.9 GB |
 
 ```bash
 hf download mflux-community/flux2-klein-4b-mflux-q8 \

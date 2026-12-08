@@ -1,6 +1,6 @@
 # Video generation — seconds per clip
 
-**Date:** 2026-11-20. One runner process per prompt, through an MLX video tool ([`mlx-gen`](https://github.com/lpalbou/mlx-gen) for Wan2.2, [`VideoX-Fun-mlx`](https://github.com/dgrauet/VideoX-Fun-mlx) for the CogVideoX-Fun layer), which is separate from the oMLX text server and from the mflux image layer. Time is end-to-end wall clock, **model load included**; the runner is one-shot. Each output is probed with `ffprobe`, so the size and length are read from the file, not from the runner's log.
+**Date:** 2026-11-20. One runner process per prompt, through an MLX video tool ([`mlx-gen`](https://github.com/lpalbou/mlx-gen) for Wan2.2, [`VideoX-Fun-mlx`](https://github.com/dgrauet/VideoX-Fun-mlx) for the CogVideoX-Fun layer), which is separate from the mflux image layer. Time is end-to-end wall clock, **model load included**; the runner is one-shot. Each output is probed with `ffprobe`, so the size and length are read from the file, not from the runner's log.
 
 Six prompts per profile — the four original ones plus `scene-sunset-ocean` and `motion-snowy-fox`.
 
@@ -94,7 +94,7 @@ is why the frame column above is `ffprobe`'s.
 
 ## Wan2.2 TI2V 5B (int8) — Apache-2.0, local MLX
 
-Run through `mlxgen generate` against the local folder `~/models/AbstractFramework/wan2.2-ti2v-5b-diffusers-8bit` (17 GB, oMLX-style quantisation). Settings: 480×832, 25 frames at 16 fps, 20 steps, guidance 5, seed 42, `--low-ram`. Licence Apache-2.0, inherited from the base model.
+Run through `mlxgen generate` against the local folder `~/models/AbstractFramework/wan2.2-ti2v-5b-diffusers-8bit` (16.9 GB, MLX affine quantisation). Settings: 480×832, 25 frames at 16 fps, 20 steps, guidance 5, seed 42, `--low-ram`. Licence Apache-2.0, inherited from the base model.
 
 | Model (profile) | Licence | Prompt | s/clip | Output | Frames | fps | Codec | OK |
 |---|---|---|---|---:|---|---:|---:|---|:---:|

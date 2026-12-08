@@ -54,10 +54,8 @@
 
 ## 📖 Genel bakış
 
-Yerel-MLX benchmark'ının **üretim yarısı**. Metin [oMLX](https://omlx.ai) üzerinde
-çalışır ve
-[companion deposunda](https://github.com/mahirfatih/omlx-m1-max-benchmark)
-durur; burada oMLX'in çalıştıramadığı iki katman var:
+İki katmanda **on dört model** — görsel ve video — hepsi bu tek makinede uçtan
+uca ölçülmüş ve çıktıları depoya konmuş:
 
 | Katman | Araç | Model | Süre | Çıktı |
 | :--- | :--- | :--- | ---: | :--- |
@@ -140,12 +138,10 @@ süreler 32 çekirdekli GPU'ya ve 400 GB/s bellek bant genişliğine karşıdır
 
 ### 🧪 Ortam
 
-Donanım işin yarısı; diğer yarısı ağırlıkları neyin çalıştırdığı. Bu depoda
-`llama.cpp`, `ollama` ya da GGUF çalıştıran tek bir satır yok — metin modelleri
-[yardımcı deponun](https://github.com/mahirfatih/omlx-m1-max-benchmark) işi. Buradaki
-iki katman da Apple'ın [MLX](https://github.com/ml-explore/mlx) çatısı üzerinde
-koşan, modele özel Python inference motorlarıdır. MLX çalışma zamanıdır (PyTorch'un
-karşılığı), motor değildir:
+Donanım işin yarısı; diğer yarısı ağırlıkları neyin çalıştırdığı. İki katman da
+Apple'ın [MLX](https://github.com/ml-explore/mlx) çatısı üzerinde koşan, modele özel
+Python inference motorlarıdır. MLX çalışma zamanıdır (PyTorch'un karşılığı), motor
+değildir:
 
 | Katman | Modeli ne çalıştırıyor | Neyin üstünde |
 | :--- | :--- | :--- |
@@ -198,11 +194,11 @@ yaşıyorsa harness başlamayı reddeder — ikisi 64 GB birleşik belleğe sı�
 | `bonsai-image-ternary-4B-mlx-2bit` | 3.6 GB | ternary 1.58-bit | Apache-2.0 | [HF](https://huggingface.co/prism-ml/bonsai-image-ternary-4B-mlx-2bit) |
 | `ernie-image-turbo-8bit` | 11.5 GB | int8 | Apache-2.0 | [HF](https://huggingface.co/AbstractFramework/ernie-image-turbo-8bit) |
 | `qwen-image-4bit` | 16.2 GB | mixed q4/q8 | Apache-2.0 | [HF](https://huggingface.co/AbstractFramework/qwen-image-4bit) |
-| `CogVideoX-Fun-V1.5-5b-InP-mlx-q8` | 15 GB | int8 | CogVideoX License | [HF](https://huggingface.co/dgrauet/CogVideoX-Fun-V1.5-5b-InP-mlx-q8) |
+| `CogVideoX-Fun-V1.5-5b-InP-mlx-q8` | 16 GB | int8 | CogVideoX License | [HF](https://huggingface.co/dgrauet/CogVideoX-Fun-V1.5-5b-InP-mlx-q8) |
 | `CogVideoX-Fun-V1.5-5b-InP-mlx-q4` | 13 GB | int4 | CogVideoX License | [HF](https://huggingface.co/dgrauet/CogVideoX-Fun-V1.5-5b-InP-mlx-q4) |
-| `wan2.2-ti2v-5b-diffusers-8bit` | 17 GB | int8 | Apache-2.0 | [HF](https://huggingface.co/AbstractFramework/wan2.2-ti2v-5b-diffusers-8bit) |
+| `wan2.2-ti2v-5b-diffusers-8bit` | 16.9 GB | int8 | Apache-2.0 | [HF](https://huggingface.co/AbstractFramework/wan2.2-ti2v-5b-diffusers-8bit) |
 
-**Diskte toplam:** ~144 GB · **Çalışma belleği:** 64 GB birleşik bellekte model başına ~30 GB'a kadar. Her model diskteki ağırlıklardan çalışır — API yok, hesap yok.
+**Diskte toplam:** ~145 GB · **Çalışma belleği:** 64 GB birleşik bellekte model başına ~30 GB'a kadar. Her model diskteki ağırlıklardan çalışır — API yok, hesap yok.
 
 <a id="model-haritası"></a>
 
@@ -362,8 +358,7 @@ On sekiz klip, her biri kendisini üreten prompt ile:
 
 ## ⚙️ Profiller
 
-Her katmanın kendi profil dosyası var — **hiçbir görsel veya video ayarı bir oMLX
-profili değil**, çünkü oMLX ikisini de çalıştıramaz:
+Her katmanın kendi profil dosyası var ve her ayar o dosyadan geliyor:
 
 | Ayar | `klein-q8` | `flux3-klein-q8` | `cogvideox-fun-1.5-5b-inp-q8` |
 | :--- | ---: | ---: | ---: |
@@ -426,6 +421,7 @@ Local Image and Video Generation on an Apple M1 Max 64GB/
 ├── README.md · README.tr.md
 ├── CHANGELOG.md · CONTRIBUTING.md · CODE_OF_CONDUCT.md · SECURITY.md
 ├── data/                       # prompt setleri, katman başına bir JSON
+│   ├── README.md
 │   ├── image-prompts.json
 │   └── video-prompts.json
 ├── profiles/
@@ -442,7 +438,8 @@ Local Image and Video Generation on an Apple M1 Max 64GB/
 │   ├── diagrams/               # model-map poster'u: HTML özgün + PNG çıktıları
 │   ├── guides/                 # adlandırma kuralları
 │   └── reference/              # karşılaştırma · profiller · lisanslar · ortam
-├── scripts/
+├── scripts/                    # README.md — her betiğin ne yaptığı
+│   ├── checks/                 # check-naming.py — kebab-case kuralı
 │   ├── measure/                # image-benchmark.py, video-benchmark.py
 │   ├── release/                # export-video-evidence.py
 │   ├── render/                 # render-model-map.py — poster HTML → PNG
@@ -454,11 +451,8 @@ Local Image and Video Generation on an Apple M1 Max 64GB/
 
 ## 🔗 Bağlantılar
 
-Sayıların arkasındaki araçlar ve benchmark'ın metin yarısı:
+Sayıların arkasındaki araçlar:
 
-- [oMLX](https://omlx.ai) — yerel metin sunucusu;
-  [metin benchmark'ı](https://github.com/mahirfatih/omlx-m1-max-benchmark) kendi
-  deposunda duruyor çünkü oMLX görsel veya klip üretemiyor.
 - [mflux](https://github.com/filipstrand/mflux) — FLUX, Z-Image, Anima ve klein
   görsel profillerinin arkasındaki native-MLX difüzyon CLI'ı.
 - [VideoX-Fun-mlx](https://github.com/dgrauet/VideoX-Fun-mlx) — video profillerinin

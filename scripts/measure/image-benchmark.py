@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """How fast does the local image model render, and does it actually write a file?
 
-The text benchmark measures tokens per second through oMLX. This measures the
+This measures the
 other half of the machine: the diffusion model, run by
 [`mflux`](https://github.com/filipstrand/mflux), which is a **separate tool** from
-oMLX (oMLX does not serve image models). Each prompt is one `mflux-generate-*`
+the generation layer. Each prompt is one `mflux-generate-*`
 process; the harness times it end to end and checks the PNG it claims to have
 written really exists and has the expected size.
 
@@ -68,9 +68,8 @@ def load_prompts(path=PROMPTS_FILE):
 def gpu_busy():
     """Return the names of known GPU-heavy processes currently running.
 
-    The list is the same for both harnesses here plus the text benchmark's
-    scripts: the machine has one GPU, and an oMLX run in the companion
-    repository competes with a diffusion run just as another mflux run does.
+    The machine has one GPU, and any other job holding it competes with a
+    diffusion run just as another mflux run does.
     """
     running = []
     for name in GPU_HEAVY:
@@ -294,8 +293,8 @@ def selftest():
 def render(date, rows):
     lines = ["# Image generation — seconds per image", "",
              f"**Date:** {date}. One `mflux-generate-*` process per prompt, run "
-             "through [mflux](https://github.com/filipstrand/mflux), which is "
-             "separate from the oMLX text server. Time is end-to-end wall clock, "
+             "through [mflux](https://github.com/filipstrand/mflux). Time is "
+             "end-to-end wall clock, "
              "**model load included** (the CLI is one-shot).", ""]
     lines.append("| Model (profile) | Licence | Image | s/img | s/step | Size | OK |")
     lines.append("|---|---|---:|---:|---:|---|:---:|")
@@ -347,7 +346,7 @@ def main():
     if busy and not args.force:
         raise SystemExit(
             "GPU is busy with: " + ", ".join(busy) +
-            "\noMLX and mflux share the machine; running both corrupts the numbers."
+            "\nTwo GPU jobs on one machine corrupt both sets of numbers."
             "\nWait for the other job, or pass --force if you accept that.")
 
     prompts = load_prompts(args.prompts_file)["prompts"]

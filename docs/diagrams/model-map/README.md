@@ -43,7 +43,7 @@ Every number comes from the tables in this repository; none of it is new measure
 
 ## Scope
 
-Generation only. Text models run on oMLX, in a different repository, with a different unit.
+Generation only — seconds per image and per clip, never a token rate.
 
 ## Regenerating the PNGs
 

@@ -64,7 +64,7 @@ def build(run: dict, clips_dir: Path, source_dir: Path) -> str:
     lines.append(
         f"**Date:** {date}. One runner process per prompt, through an MLX video tool "
         "([`VideoX-Fun-mlx`](https://github.com/dgrauet/VideoX-Fun-mlx) for the "
-        "CogVideoX-Fun layer), which is separate from the oMLX text server and from "
+        "CogVideoX-Fun layer), which is separate from the mflux image layer. "
         "the mflux image layer. Time is end-to-end wall clock, **model load "
         "included**; the runner is one-shot. Each output is probed with `ffprobe`, "
         "so the size and length are read from the file, not from the runner's log."

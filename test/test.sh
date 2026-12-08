@@ -726,10 +726,17 @@ import pathlib, sys
 # index. This checks both directions for the three directories that have an index.
 
 # (index page, directory it indexes, files that are the index itself or not docs)
+# scripts/ was missing from this list, and that is where the staleness actually
+# was: scripts/checks/check-naming.py existed, gate step 1b called it, and
+# scripts/README.md — the index of its own directory — never mentioned it. An
+# index that lists two of its three directories reads as complete.
 INDEXES = [
     ("docs/README.md", "docs/reference", {"README.md"}),
     ("docs/README.md", "docs/guides", {"README.md"}),
     ("test/README.md", "test", {"README.md"}),
+    ("scripts/README.md", "scripts", {"README.md", "lint.sh"}),
+    ("data/README.md", "data", {"README.md"}),
+    ("docs/README.md", "docs", {"README.md"}),
 ]
 
 problems = []
@@ -744,6 +751,15 @@ for index, directory, skip in INDEXES:
             continue
         if doc.name not in listing:
             problems.append(f"{index} never names {doc}")
+    # Directories count too. glob("*.md") only ever saw documents, so
+    # scripts/checks/ sat unmentioned by the index of its own parent while this
+    # step reported success - the index was the thing that had gone stale, and
+    # the check was blind to the shape the staleness took.
+    for sub in sorted(p for p in folder.iterdir() if p.is_dir()):
+        if sub.name.startswith((".", "__")):
+            continue
+        if f"{sub.name}/" not in listing:
+            problems.append(f"{index} never names the {sub.name}/ directory")
 
 # docs/reference/README.md is an index of its own directory, so it must list every
 # sibling by name — the check above points at docs/README.md, which is the parent
@@ -1085,7 +1101,7 @@ PY
 
 step "13. Model inventory — the disk total claims add up"
 python3 - <<'PY'
-import pathlib, re, sys
+import json, pathlib, re, sys
 
 # A model table and the sentence under it are two statements of one total, and
 # they drift apart: both READMEs said ~96 GB while their own twelve rows summed
@@ -1116,6 +1132,32 @@ for name, pattern in DOCS:
     claimed[name] = stated
     if abs(sum(rows) - stated) > 1:
         bad.append(f"{name}: {len(rows)} rows sum to {sum(rows):.1f} GB, the text says ~{stated} GB")
+
+# The totals can agree while the rows underneath them disagree: ENVIRONMENT.md
+# said CogVideoX q8 was 15 GB and Wan 17 GB while profiles/*.json said 16 and
+# 16.9, and the two errors nearly cancelled - 144.2 against 145.1, one rounding
+# away from looking correct. Every model table row is now checked against the
+# profile it names, so a single wrong size fails on its own row instead of hiding
+# inside a total.
+profiles_by_model = {}
+for source in ("profiles/mflux-profiles.json", "profiles/video-profiles.json"):
+    for key, prof in json.loads(pathlib.Path(source).read_text())["generation_profiles"].items():
+        if "on_disk_gb" in prof:
+            profiles_by_model[prof["model"]] = (prof["on_disk_gb"], key)
+
+for name, _pattern in DOCS:
+    text = pathlib.Path(name).read_text()
+    for line in text.splitlines():
+        m = ROW.match(line)
+        if not m:
+            continue
+        model = re.match(r"\| `([^`]+)`", line).group(1)
+        if model not in profiles_by_model:
+            continue  # a model the profile set does not carry; not this step's business
+        stated = float(m.group(1))
+        actual, key = profiles_by_model[model]
+        if abs(stated - actual) > 0.05:
+            bad.append(f"{name}: {key} is {actual} GB in profiles/, the table says {stated} GB")
 
 # The three documents describe one inventory. If they disagree with each other,
 # one of them is describing a repository that no longer exists.

@@ -1,25 +1,22 @@
 # Profiles — how each generation layer is configured
 
 This repository runs **two** generation layers, each with its own tool and its own
-profile file. Neither is oMLX: oMLX serves text, and it cannot generate an image or
-a clip. Keeping the layers in separate files is deliberate — nothing here is applied
-to the oMLX server, and an image or video entry in an oMLX profile would target a
-server that cannot run it.
+profile file. Keeping the layers in separate files is deliberate: image and video
+take different flags, different sizes and different output formats, and one file
+holding both would have to guess which of them a setting belongs to.
 
 | Layer | Tool | Profile file |
 | :--- | :--- | :--- |
 | Image | [`mflux`](https://github.com/filipstrand/mflux) | [`profiles/mflux-profiles.json`](../../profiles/mflux-profiles.json) |
 | Video | [`VideoX-Fun-mlx`](https://github.com/dgrauet/VideoX-Fun-mlx), [`mlx-gen`](https://github.com/lpalbou/mlx-gen) | [`profiles/video-profiles.json`](../../profiles/video-profiles.json) |
 
-The text layer and its oMLX profiles live in the companion repository,
-[mahirfatih/omlx-m1-max-benchmark](https://github.com/mahirfatih/omlx-m1-max-benchmark);
-see [`COMPARISON.md`](COMPARISON.md).
+See [`COMPARISON.md`](COMPARISON.md) for how the two layers compare.
 
 ## Image generation — a separate layer (mflux)
 
-The image model is **not** served by oMLX: it is run by
-[`mflux`](https://github.com/filipstrand/mflux), a native-MLX diffusion tool, so its
-settings live in a separate file,
+The image models are run by
+[`mflux`](https://github.com/filipstrand/mflux), a native-MLX diffusion tool, so their
+settings live in their own file,
 [`profiles/mflux-profiles.json`](../../profiles/mflux-profiles.json).
 
 | Setting | `klein-q8` | `anima-turbo-q8` | `klein-base-q8` | `z-image-turbo-q4` | `flux3-klein-q8` | `iris-turbo-q8` | `boogu-turbo-q8` |
@@ -266,8 +263,8 @@ wider (116.51–131.69 s).
 ## Video profiles
 
 Video is a **third layer** with its own runners and its own file,
-[`profiles/video-profiles.json`](../../profiles/video-profiles.json). Neither mflux
-nor oMLX generates video: [**mlx-gen**](https://github.com/lpalbou/mlx-gen) runs
+[`profiles/video-profiles.json`](../../profiles/video-profiles.json). mflux does not
+generate video: [**mlx-gen**](https://github.com/lpalbou/mlx-gen) runs
 Wan2.2, and [**VideoX-Fun-mlx**](https://github.com/dgrauet/VideoX-Fun-mlx) runs
 CogVideoX-Fun.
 
@@ -312,8 +309,8 @@ Face repo id, **or a local directory**. The local-directory form needs the famil
 hint:
 `mlxgen capabilities --model ~/models/AbstractFramework/wan2.2-ti2v-5b-diffusers-8bit --family wan`
 reports `wan.text-video`, so routing works. What that does not prove is that the
-8-bit quantisation in that folder loads — oMLX's scheme and mlx-gen's expectations
-may differ, and only a real run settles it. The Hugging Face cache copy
+8-bit quantisation in that folder loads — the uploader's scheme and mlx-gen's
+expectations may differ, and only a real run settles it. The Hugging Face cache copy
 (`models--Wan-AI--Wan2.2-TI2V-5B-Diffusers`) is incomplete and should be ignored.
 
 **`cogvideox-fun-1.5-5b-inp-q8`** — CogVideoX-Fun V1.5 5B is a diffusers-style DiT

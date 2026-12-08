@@ -57,10 +57,8 @@
 **Local image and video generation on an Apple M1 Max — measured, and the output
 committed so you can look at it.**
 
-This is the generation half of a local-MLX benchmark. Text runs on
-[oMLX](https://omlx.ai) and lives in the companion repository
-[mahirfatih/omlx-m1-max-benchmark](https://github.com/mahirfatih/omlx-m1-max-benchmark);
-here are the two layers oMLX cannot serve:
+Fourteen models across two layers — image and video — each timed end to end on one
+machine and each with its output committed:
 
 | Layer | Tool | Model | Time | Output |
 | :--- | :--- | :--- | ---: | :--- |
@@ -142,10 +140,9 @@ and 400 GB/s of memory bandwidth are what the timings below are against:
 ### 🧪 The environment
 
 Hardware is half the story; the other half is what the weights are executed by.
-Nothing in this repository calls `llama.cpp`, `ollama`, or a GGUF runtime — text
-LLMs are the companion repository's job. Both layers here are model-specific
-Python inference engines on Apple's [MLX](https://github.com/ml-explore/mlx)
-framework, which is the tensor runtime (the PyTorch-shaped layer), not the engine:
+Both layers are model-specific Python inference engines on Apple's
+[MLX](https://github.com/ml-explore/mlx) framework, which is the tensor runtime
+(the PyTorch-shaped layer), not the engine:
 
 | Layer | What runs the model | What that sits on |
 | :--- | :--- | :--- |
@@ -213,11 +210,11 @@ flowchart TB
 | `bonsai-image-ternary-4B-mlx-2bit` | 3.6 GB | ternary 1.58-bit | Apache-2.0 | [HF](https://huggingface.co/prism-ml/bonsai-image-ternary-4B-mlx-2bit) |
 | `ernie-image-turbo-8bit` | 11.5 GB | int8 | Apache-2.0 | [HF](https://huggingface.co/AbstractFramework/ernie-image-turbo-8bit) |
 | `qwen-image-4bit` | 16.2 GB | mixed q4/q8 | Apache-2.0 | [HF](https://huggingface.co/AbstractFramework/qwen-image-4bit) |
-| `CogVideoX-Fun-V1.5-5b-InP-mlx-q8` | 15 GB | int8 | CogVideoX License | [HF](https://huggingface.co/dgrauet/CogVideoX-Fun-V1.5-5b-InP-mlx-q8) |
+| `CogVideoX-Fun-V1.5-5b-InP-mlx-q8` | 16 GB | int8 | CogVideoX License | [HF](https://huggingface.co/dgrauet/CogVideoX-Fun-V1.5-5b-InP-mlx-q8) |
 | `CogVideoX-Fun-V1.5-5b-InP-mlx-q4` | 13 GB | int4 | CogVideoX License | [HF](https://huggingface.co/dgrauet/CogVideoX-Fun-V1.5-5b-InP-mlx-q4) |
-| `wan2.2-ti2v-5b-diffusers-8bit` | 17 GB | int8 | Apache-2.0 | [HF](https://huggingface.co/AbstractFramework/wan2.2-ti2v-5b-diffusers-8bit) |
+| `wan2.2-ti2v-5b-diffusers-8bit` | 16.9 GB | int8 | Apache-2.0 | [HF](https://huggingface.co/AbstractFramework/wan2.2-ti2v-5b-diffusers-8bit) |
 
-**Total on disk:** ~144 GB · **Runtime memory:** up to ~30 GB per loaded model on 64 GB unified memory. Every model runs from weights on disk — no API, no account.
+**Total on disk:** ~145 GB · **Runtime memory:** up to ~30 GB per loaded model on 64 GB unified memory. Every model runs from weights on disk — no API, no account.
 
 <a id="model-map"></a>
 
@@ -408,8 +405,7 @@ The eighteen clips, each with the prompt that produced it, are in
 
 ## ⚙️ Profiles
 
-Each layer has its own profile file — **no image or video setting is an oMLX
-profile**, because oMLX cannot run either:
+Each layer has its own profile file, and every setting comes from it:
 
 | Setting | `klein-q8` | `flux3-klein-q8` | `cogvideox-fun-1.5-5b-inp-q8` |
 | :--- | ---: | ---: | ---: |
@@ -471,6 +467,7 @@ Local Image and Video Generation on an Apple M1 Max 64GB/
 ├── README.md · README.tr.md
 ├── CHANGELOG.md · CONTRIBUTING.md · CODE_OF_CONDUCT.md · SECURITY.md
 ├── data/                       # the prompt sets, one JSON per layer
+│   ├── README.md
 │   ├── image-prompts.json
 │   └── video-prompts.json
 ├── profiles/
@@ -487,7 +484,8 @@ Local Image and Video Generation on an Apple M1 Max 64GB/
 │   ├── diagrams/               # the model-map poster: HTML original + rendered PNGs
 │   ├── guides/                 # naming conventions
 │   └── reference/              # comparison · profiles · licences · environment
-├── scripts/
+├── scripts/                    # README.md — what each script does
+│   ├── checks/                 # check-naming.py — the kebab-case rule
 │   ├── measure/                # image-benchmark.py, video-benchmark.py
 │   ├── release/                # export-video-evidence.py
 │   ├── render/                 # render-model-map.py — poster HTML → PNG
@@ -500,11 +498,8 @@ Local Image and Video Generation on an Apple M1 Max 64GB/
 
 ## 🔗 Links
 
-The tools behind the numbers, and the text half of the benchmark:
+The tools behind the numbers:
 
-- [oMLX](https://omlx.ai) — the local text server. The
-  [text benchmark](https://github.com/mahirfatih/omlx-m1-max-benchmark) lives in
-  its own repository because oMLX cannot generate an image or a clip.
 - [mflux](https://github.com/filipstrand/mflux) — the native-MLX diffusion CLI
   behind the FLUX, Z-Image, Anima and klein image profiles.
 - [VideoX-Fun-mlx](https://github.com/dgrauet/VideoX-Fun-mlx) — the CogVideoX-Fun

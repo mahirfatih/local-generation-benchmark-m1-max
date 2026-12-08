@@ -23,10 +23,10 @@ reasoning behind a figure, a setting or a licence reading.
 
 ## Where the detail is not
 
-There is no `docs/reference/MODELS.md` and no results page here: the model
-inventory and the text results belong to the
-[companion repository](https://github.com/mahirfatih/omlx-m1-max-benchmark). This
-repository documents two generation layers and nothing else.
+There is no `docs/reference/MODELS.md` and no separate results page here: the
+model inventory lives in [`profiles/`](../profiles/) and the runs themselves in
+[`evidence/`](../evidence/). This repository documents two generation layers and
+nothing else.
 
 ## Diagrams
 
