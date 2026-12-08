@@ -35,6 +35,25 @@ date-based snapshots rather than semver releases.
   committed pages were corrected together; editing only the pages would have
   restored the sentence on the next run.
 
+### Added — the documentation says which question each page answers
+
+- **`docs/README.md` is a map, not a list.** It now separates the folders by the
+  question they answer (`reference/` = which model, `guides/` = how do I work on
+  this, `diagrams/` = what does it look like), marks which files are written and
+  which are **generated** by a named script, and opens with a four-row "if you
+  want to… read this" table. It also said "How the two documents differ" over
+  four documents, which was true when it was written.
+- **`CONTRIBUTING.md` states the documentation language.** Every technical
+  document is English; `README.tr.md` is the one exception and is a full edition
+  rather than a summary, which is why steps 12a and 12f read both files and a
+  profile missing from one fails the build. Quoting Turkish is distinguished from
+  writing in it.
+- **`SECURITY.md` has a scope table.** A benchmark repository cannot be attacked,
+  but it can be wrong in ways that look authoritative: a licence misread, a
+  figure that does not trace to a run, a model named that was never measured.
+  Saying that out loud is more useful than implying a threat model it does not
+  have.
+
 ### Added — a bar chart cannot point at the wrong model
 
 - **Step 10 counts bars against axis labels.** An `xychart-beta` with 11 values

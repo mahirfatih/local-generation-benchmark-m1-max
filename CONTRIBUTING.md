@@ -27,9 +27,11 @@ arrive with the file it timed.
 3. Update `README.md` if you add or change results.
 4. Run `./test/test.sh` before you push; it must pass. It needs no model and no
    network: syntax and naming, prompt sets, profiles, evidence links, licences,
-   both harness selftests, the reference figures recomputed from the JSON, the
-   Mermaid diagrams, the model map's files, PNGs and Hugging Face links, and that
-   every profile is named in every document that lists models.
+   both harness selftests, the reference figures recomputed from the JSON and
+   every model size against `profiles/*.json`, the Mermaid diagrams and their
+   bar/label counts, the model map's files, PNGs and Hugging Face links, that
+   every profile is named in every document that lists models, and that every
+   index names every document and directory beside it.
 5. Do **not** commit API keys, tokens or other secrets.
 
 ## A table of measured things is ordered by the measurement
@@ -107,6 +109,23 @@ live in the app.** A second copy is a copy that drifts — one did, and it fell 
 catalog missing four models. The app now fails loudly instead of falling back.
 If a change of yours needs to reach the app, it reaches it by being here and the
 app re-running its exporter; never by hand-editing `model-catalog.json` there.
+
+## Documentation language
+
+Every technical document here is written in **English** — `README.md`, everything
+under `docs/`, this file, `SECURITY.md`, `profiles/README.md`,
+`scripts/README.md`, `test/README.md`, `evidence/README.md` and `CHANGELOG.md`.
+
+**The one exception is [`README.tr.md`](README.tr.md)**, a full Turkish edition of
+the front page. It is not a summary and it is not a link: it is the same content,
+and gate step 12a and 12f read both files, so the two tables cannot drift apart
+— a profile measured in one and missing from the other fails the build. Adding a
+model means adding its row to both.
+
+Quoting Turkish is not the same as writing in it. A Turkish model name, a Turkish
+prompt, or a Turkish sentence quoted as evidence stays exactly as it was written,
+because translating it would change the thing being measured. Those quotations
+are always fine; a Turkish *paragraph* in an English document is not.
 
 ## Code style
 

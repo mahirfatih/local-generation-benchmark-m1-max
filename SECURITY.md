@@ -3,6 +3,19 @@
 This repository runs local generation models. Its security story is smaller than
 a network service's, but it is not empty.
 
+## What is in scope, and what is not
+
+| In scope | Out of scope |
+| :--- | :--- |
+| The harnesses under [`scripts/measure/`](scripts/measure/) — they spawn a CLI with a model path and a prompt taken from `profiles/` and `data/` | Any model's own runtime: mflux, mlx-gen and VideoX-Fun-mlx are third-party, and a flaw in their weights or inference code is theirs to fix |
+| The offline gate, [`test/test.sh`](test/test.sh) | The models themselves — nothing here is trained or fine-tuned, so there is no training-data or poisoning surface |
+| Whether a committed file leaks a secret, a local path or an unwanted licence term | Network exposure: no server, no port, no endpoint, nothing listens |
+
+The threat model is therefore narrow on purpose: **a benchmark repository cannot
+be attacked, but it can be wrong in ways that look authoritative** — a licence
+misread, a figure that does not trace to a run, a model named that was never
+measured. Those are treated as findings, and the gate exists to catch them.
+
 ## Secrets
 
 **No API key, token or private key is committed**, and no generation tool here
