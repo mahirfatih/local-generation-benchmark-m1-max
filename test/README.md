@@ -58,11 +58,14 @@ claiming the old smallest or largest. In practice:
 
 - a new profile **bigger than Boogu's 20.3 GB** fails every "largest image
   package" sentence until they name it;
-- a new profile **smaller than Anima's 4.0 GB with a timing row** fails the
+- a new profile **smaller than Bonsai's 3.6 GB with a timing row** fails the
   "smallest measurable package" sentences;
 - a profile with **no timing row** is invisible to the `measurable` scope, which
-  is deliberate: that is exactly the distinction Bonsai needs, since it is
-  downloaded at 3.6 GB but has never produced an image.
+  is deliberate: it keeps an unmeasured profile out of a claim it cannot support.
+  Bonsai was the case this existed for — downloaded at 3.6 GB and unable to
+  produce an image — and measuring it on `mlx-gen 0.41.1` (fixed in 0.40.4) moved the smallest
+  claim onto it, which is the step doing its job rather than a reason to widen
+  the scope.
 
 Both scenarios were run against the real step before it landed, by adding a
 24.0 GB profile and a 2.0 GB profile with a timing row, and checking that the

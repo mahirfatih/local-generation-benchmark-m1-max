@@ -126,7 +126,7 @@ why an unreferenced `_1` file is allowed to sit in the same directory.
 outputs from the guidance fix sit beside the current ones as
 `<profile-id>--<prompt-id>_1.png`. The `_1` suffix marks a run that was kept for
 comparison but is no longer the evidence for any figure: those files carry their
-prompt's id and are **not** counted in the 80 PNGs the READMEs publish, and no
+prompt's id and are **not** counted in the 88 PNGs the READMEs publish, and no
 evidence page links to them. Only the name is retained; the numbers in them are
 superseded in `reference/`.
 

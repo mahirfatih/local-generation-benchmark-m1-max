@@ -248,9 +248,9 @@
 
       <div class="row">
         <div class="task">
-          <div class="k">Görsel · en küçük ölçülebilir paket</div>
-          <div class="d">Anima Turbo, MFlux-Community'nin Q8 dönüşümü. Diskte <b>4,0 GB</b> — ölçülebilenlerin
-            en küçüğü (Bonsai 3,6 GB ama hiç görsel üretemedi) — ve adım başına <b>4,6 s</b> en ucuzu, ama 8 adımda görsel başına 36,4 s:
+          <div class="k">Görsel · adım başına en ucuz</div>
+          <div class="d">Anima Turbo, MFlux-Community'nin Q8 dönüşümü. Diskte <b>4,0 GB</b> ve adım başına
+            <b>4,6 s</b> ile en ucuzu, ama 8 adımda görsel başına 36,4 s:
             <b>üçüncü</b> en hızlı, birinci değil. Küçük dosya kısa bekleme demek değil.
             Lisansı <span class="warn">ticari kullanıma kapalı</span> (circlestone-labs).</div>
         </div>
@@ -339,12 +339,14 @@
 
       <div class="row">
         <div class="task">
-          <div class="k">Görsel · üçlü, 2-bit</div>
-          <div class="d">Bonsai Image 4B, üçlü (1.58-bit) ağırlıklar. <span class="warn">şu an üretmiyor</span> —
-            mlx-gen 0.38.0'da ilk adımdan önce hata veriyor (bkz. mlx-gen issue #22); profil doğru, hata upstream.</div>
+          <div class="k">Görsel · en küçük ölçülebilir paket</div>
+          <div class="d">Bonsai Image 4B, üçlü (1.58-bit) ağırlıklar. Diskte <b>3,6 GB</b> — ölçülebilenlerin
+            en küçüğü — ve 4 adımda görsel başına 28,4 s. mlx-gen 0.38.0'da ilk adımdan önce hata veriyordu
+            (issue #22); <b>0.40.4</b> düzeltti, ölçüm stok sürümde ve yamasız.</div>
         </div>
         <div class="pick">
           <div class="m">Bonsai Image 4B <span class="tiny">· ternary 1.58-bit · 4 adım · Apache-2.0</span> <a class="hf" href="https://huggingface.co/prism-ml/bonsai-image-ternary-4B-mlx-2bit">HF</a></div>
+          <div class="bar"><div class="track"><div class="fill" style="width:16%"></div></div><span class="val">28,4 s/img</span></div>
         </div>
       </div>
     </div>
@@ -419,7 +421,7 @@
       </div>
       <div class="card">
         <div class="big">98</div>
-        <div class="lbl">çıktı dosyadan doğrulandı — 80 PNG + 18 klip</div>
+        <div class="lbl">çıktı dosyadan doğrulandı — 88 PNG + 18 klip</div>
       </div>
       <div class="card">
         <div class="big">144 GB</div>

@@ -81,8 +81,8 @@ guidance 3.5 rather than the profile's 1.0); data in
 
 **`anima-turbo-q8`** — Anima Turbo, a **4.0 GB** community Q8 conversion by
 MFlux-Community of [circlestone-labs/Anima](https://huggingface.co/circlestone-labs/Anima).
-It is the smallest measurable package in the image set and the cheapest per step (**4.6
-s/step**), but at **8 steps** it still measured **36.4 s/img** — third fastest,
+It is the cheapest per step in the image set (**4.6 s/step**), but at
+**8 steps** it still measured **36.4 s/img** — third fastest,
 not first, because a small file is not the same as a short wait. Its licence is
 the **circlestone-labs non-commercial licence**, *not* Apache-2.0: check
 [`LICENSES.md`](LICENSES.md) before using an output commercially. Eight prompts,
@@ -142,7 +142,10 @@ prompts: **124.9 s/img** (13.8 s/step, 9 steps) at **1024×1024**, the same size
 mflux rows render, so its image time is directly comparable to theirs — and it
 lands between Z-Image Turbo and FLUX 3. `ernie-image-turbo-q8` is **benchmarked**
 too: **123.5 s/img** (15.4 s/step, 8 steps) at **1024×1024**, and it lands just
-above Z-Image Turbo. Bonsai stays unmeasured because it does not run.
+above Z-Image Turbo. `bonsai-image-ternary-2bit` is **benchmarked** as well:
+**28.4 s/img** (7.1 s/step, 4 steps) at **1024×1024** on `mlx-gen 0.41.1`
+(the fix landed in **0.40.4**) — the
+smallest measured package here, and the second fastest per image after klein.
 
 | Setting | `bonsai-image-ternary-2bit` | `ernie-image-turbo-q8` | `qwen-image-4bit` |
 | :--- | ---: | ---: | ---: |
@@ -150,7 +153,7 @@ above Z-Image Turbo. Bonsai stays unmeasured because it does not run.
 | Base model | `prism-ml/bonsai-image-ternary-4B-unpacked` | `baidu/ERNIE-Image-Turbo` | `Qwen/Qwen-Image` |
 | CLI | `mlxgen` | `mlxgen` | `mlxgen` |
 | Quantization | ternary 1.58-bit g128 (transformer); 4-bit text encoder | MLX affine, 8-bit | MLX mixed q4/q8 |
-| Width × height | 1024 × 1024 (**never produced a frame**) | 1024 × 1024 | 1024 × 1024 |
+| Width × height | 1024 × 1024 | 1024 × 1024 | 1024 × 1024 |
 | Steps | 4 | 8 | 9 |
 | Guidance scale | 1.0 | 1.0 | 1.0 |
 | Seed | 42 | 42 | 42 |
@@ -163,10 +166,8 @@ render — and `Qwen/Qwen-Image` itself is trained for far more: its own card's
 `aspect_ratios` puts the square at **1328×1328** (and `16:9` at 1664×928), so
 1024 here is a measurement setting rather than a ceiling.
 `ernie-image-turbo-q8` was benchmarked at **1024×1024** as well, so all three
-measured mlx-gen settings match the mflux rows.
-`bonsai-image-ternary-2bit` carries the size its profile asks for (1024×1024)
-rather than a measured one, because it has never produced a frame — a setting
-there, where the other two are results.
+measured mlx-gen settings match the mflux rows — including
+`bonsai-image-ternary-2bit`, which stayed unmeasured only while it did not run.
 
 **Two sizes are not two measurements.** A profile setting and a benchmark result
 are different things, and one column holding both is how a size nobody rendered
@@ -197,8 +198,10 @@ None of the three accepts `--base-model` or `--compute-precision`: the `mlxgen`
 CLI has neither flag, which is why each carries an explicit `invoke` template
 instead of falling back to the generic mflux argv.
 
-**`bonsai-image-ternary-2bit` does not run on a stock `mlx-gen 0.38.0`.** A
-generation fails before the first step:
+**`bonsai-image-ternary-2bit` did not run on a stock `mlx-gen 0.38.0`, and runs from 0.40.4.**
+The rest of this section is the diagnosis that led to the upstream fix, kept
+because the reasoning is what a reader needs to judge the fix. On 0.38.0 a
+generation failed before the first step:
 
 ```text
 AttributeError: 'BonsaiImage' object has no attribute 'compiled_predict_cache'
@@ -233,14 +236,21 @@ from mflux.utils.compiled_predict_cache import CompiledPredictCache
         model.tiling_config = None
 ```
 
-**Verification.** With that local patch on `mlx-gen 0.38.0`, a smoke run wrote a
-valid 1024×1024 PNG and a full 8-prompt set wrote 8/8 images with distinct
-hashes, with no `AttributeError`. The run details are in the issue. The Bonsai
-row stays **known-broken** and carries no timing in this repository: the fix is
-not in a released wheel, and no patched run has been committed as evidence here,
-so copying the issue's timings into our tables would mix a local patch with the
-measured stock stack. The row is kept so the fix can be verified against a real
-run when it lands upstream.
+**The upstream fix is not that patch, but it has the same shape.** In `mlx-gen
+0.40.4`, `BonsaiImageInitializer.init` calls `Flux2Initializer._init_config(model,
+model_config)` directly instead of rebuilding the five fields itself, so the
+shared config — `compiled_predict_cache` included — comes from one place. No
+local patch is involved.
+
+**Verification.** Measured on the released wheel, with the venv clean of any
+patch: a smoke run wrote a valid 1024×1024 PNG, then the full 8-prompt set wrote
+**8/8** images, all 1024×1024, all eight SHA-256 hashes distinct, no
+`AttributeError`. Steady state (first image dropped) **28.4 s/img** at **7.1
+s/step**; the cold first image 28.7 s. Data in
+[`reference/image-benchmark-bonsai.json`](../../reference/image-benchmark-bonsai.json),
+table in [`evidence/image-benchmark-bonsai-2026-12-08.md`](../../evidence/image-benchmark-bonsai-2026-12-08.md).
+The earlier patched 0.38.0 run reported in the issue measured 30.19 s/img; the
+released fix is **~6% faster**, and this repository quotes only the stock number.
 
 `ernie-image-turbo-q8` and `qwen-image-4bit` were each benchmarked over the full
 8-prompt set on the same machine. ERNIE: **123.5 s/img** and **15.4 s/step** at

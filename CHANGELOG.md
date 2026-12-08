@@ -4,6 +4,50 @@ All notable changes to this repository are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses
 date-based snapshots rather than semver releases.
 
+## [2026-12-08]
+
+### Added — Bonsai Image is measured, and the tables stop excluding it
+
+- **`bonsai-image-ternary-2bit` has a timing row.** It was the last profile the
+  summary tables left out, because on stock `mlx-gen 0.38.0` it failed before the
+  first step: `BonsaiImageInitializer` never built `compiled_predict_cache`, which
+  the inherited `Flux2Klein.generate_image` reads. `mlx-gen 0.40.4` fixes it —
+  `BonsaiImageInitializer.init` now delegates to `Flux2Initializer._init_config`,
+  as [PR #31](https://github.com/lpalbou/mlx-gen/pull/31) describes it, "Bonsai now
+  starts from the same state as FLUX.2 Klein" — and the profile was measured on
+  `mlx-gen 0.41.1`, a released wheel, with **no local patch**:
+  **28.4 s/img** (7.1 s/step, 4 steps), 8/8 prompts, all 1024×1024, eight distinct
+  hashes. Cold first image 28.7 s. Data in
+  [`reference/image-benchmark-bonsai.json`](reference/image-benchmark-bonsai.json),
+  run report in
+  [`evidence/image-benchmark-bonsai-2026-12-08.md`](evidence/image-benchmark-bonsai-2026-12-08.md).
+  The issue's earlier patched-0.38.0 run measured 30.19 s; only the stock number
+  is quoted here. The fix landed in **0.40.4**, not 0.41.1: 0.41.1 is simply the
+  version installed when the measurement ran, and the two are worth keeping apart
+  so the next reader does not think a single release both fixed and was tested.
+- **The diagnostic section in `PROFILES.md` is kept as history.** The reasoning —
+  why `super().__init__()` would load the wrong weights, and why one field was
+  missing rather than a whole initializer — is what the upstream fix followed, so
+  it stays, headed as resolved.
+
+### Changed — claims that were true only while Bonsai could not run
+
+- **"The smallest measurable package" is now Bonsai (3.6 GB), not Anima (4.0 GB)**
+  in `README.md`, `README.tr.md`, `SECURITY.md`, `COMPARISON.md`,
+  `LICENSES.md` and the model-map README. The phrase was honest only for as long
+  as Bonsai carried no timing row; measuring it made the sentence wrong. Two
+  claims were deleted rather than rewritten where the smallest-ness was not the
+  point of the sentence — Anima's licence is, and `SECURITY.md` now says 4.0 GB is
+  "among the smallest" and keeps the licence in focus.
+- **The gate no longer skips a profile.** `SKIP` is empty in step 12a, step 12b
+  quotes every measured image time (11, not 10), and `test.sh` has `LABELS`
+  entries for Bonsai in both tables. Step 12d's floor drops from nine size claims
+  to seven because two were retired on purpose, and the comment beside it says so.
+- **The charts and counts move with it.** The mermaid bar chart gains a
+  `bonsai-image` bar at 28.4 s and the spread becomes 7.9×; both READMEs, the
+  evidence index and the repository trees say **88 PNGs** (eleven models × eight
+  prompts) rather than 80.
+
 ## [2026-12-06]
 
 ### Added — three gate steps, because four documents had drifted

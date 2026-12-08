@@ -8,7 +8,7 @@
 
 | 🎯 Purpose | 🧩 Engines | 📊 Evidence | ⚖️ License |
 | :---: | :---: | :---: | :---: |
-| Measured local image/video generation on M1 Max | mflux · mlx-gen · VideoX-Fun-mlx | 80 PNG + 18 clips | MIT |
+| Measured local image/video generation on M1 Max | mflux · mlx-gen · VideoX-Fun-mlx | 88 PNG + 18 clips | MIT |
 
 > **New here?** [Overview](#overview) · [What was measured](#what-was-measured) · [Images](#image-generation) · [Videos](#video-generation) · [Profiles](#profiles)
 
@@ -67,6 +67,7 @@ here are the two layers oMLX cannot serve:
 | **Image** | [mflux](https://github.com/filipstrand/mflux) | FLUX.2 klein 4B (q4) | **23.0 s** | 1024×1024 PNG |
 | Image | mflux | FLUX.2 klein 4B (q8) | 24.0 s | 1024×1024 PNG |
 | Image | mflux | Iris-3B Turbo (q8) | 24.1 s | 1024×1024 PNG |
+| Image | [mlx-gen](https://github.com/lpalbou/mlx-gen) | Bonsai Image 4B (ternary 2-bit) | 28.4 s | 1024×1024 PNG |
 | Image | mflux | Anima Turbo (q8) | 36.4 s | 1024×1024 PNG |
 | Image | mflux | Z-Image Turbo (q4) | 95.8 s | 1024×1024 PNG |
 | Image | mflux | FLUX.2 klein 4B Base (q8) | 97.1 s | 1024×1024 PNG |
@@ -161,7 +162,7 @@ Exact versions this was measured on:
 | Virtualenv | `~/Sites/.mlxgen-venv` (1.4 GB, isolated — not Homebrew's site-packages) |
 | `mlx` | **0.32.4** |
 | `mlx-metal` | **0.32.4** |
-| `mlx-gen` | **0.38.0** (ships the `mflux-generate*` commands *and* `mlxgen`) |
+| `mlx-gen` | **0.41.1** (ships the `mflux-generate*` commands *and* `mlxgen`) |
 | `mlx-arsenal` | **0.19.0** (required by VideoX-Fun-mlx, not pulled in by mlx-gen) |
 | `ffmpeg` / `ffprobe` | **9.0.2** |
 
@@ -304,27 +305,30 @@ the largest image package here at **20.3 GB**; at 1024×1024 it needs **8 steps*
 it is the second-slowest row, ahead only of FLUX 3. Its 20.1 s/step is the price of
 the parameter count, not of the schedule.
 
-`bonsai-image-ternary-2bit` is the one mlx-gen image profile with **no row**: on
-stock `mlx-gen 0.38.0` its initializer omits `compiled_predict_cache`, which the
-inherited generation path reads, so runs fail before the first step. A local
-patch that builds that field produced images; the fix is upstream and not in a
-released wheel yet, so the profile stays unmeasured here. The diagnosis, patch
-and verified run are in [mlx-gen issue #22](https://github.com/lpalbou/mlx-gen/issues/22),
-with settings in [`PROFILES.md`](docs/reference/PROFILES.md).
+`bonsai-image-ternary-2bit` has a row again: on stock `mlx-gen 0.38.0` its
+initializer omitted `compiled_predict_cache`, which the inherited generation path
+reads, so every run failed before the first step. The fix is in `mlx-gen 0.40.4`,
+where `BonsaiImageInitializer.init` delegates to `Flux2Initializer._init_config`
+instead of rebuilding that config field by field — the same shape the diagnosis in
+[mlx-gen issue #22](https://github.com/lpalbou/mlx-gen/issues/22) proposed. Measured
+on the released wheel with **no local patch**: **28.4 s/img**, 8/8 prompts, all
+1024×1024. Settings in [`PROFILES.md`](docs/reference/PROFILES.md).
 
 ```mermaid
 xychart-beta horizontal
     title "Seconds per image (lower is better, model load included)"
-    x-axis ["klein-q4", "klein-q8", "iris-turbo", "anima-turbo", "z-image-turbo-q4", "klein-base-q8", "ernie-image", "qwen-image", "boogu-turbo", "flux3-klein-q8"]
+    x-axis ["klein-q4", "klein-q8", "iris-turbo", "bonsai-image", "anima-turbo", "z-image-turbo-q4", "klein-base-q8", "ernie-image", "qwen-image", "boogu-turbo", "flux3-klein-q8"]
     y-axis "seconds" 0 --> 200
-    bar [23.0, 24.0, 24.1, 36.4, 95.8, 97.1, 123.5, 124.9, 160.8, 180.6]
+    bar [23.0, 24.0, 24.1, 28.4, 36.4, 95.8, 97.1, 123.5, 124.9, 160.8, 180.6]
 ```
 
 A 4-step distilled 4B model runs ~24 s per 1024×1024 image (the first is slower,
 ~28 s, because the model loads); FLUX 3 at 16 steps and a 5.6B transformer takes
-~180 s. **Anima Turbo** is the smallest measurable package on disk (4.0 GB) and the cheapest
-per step (**4.6 s**), but at 8 steps it still needs 36.4 s an image — the *third*
-fastest, not the first; a small file is not a short wait. **`klein-base`** is the
+~180 s. **Bonsai Image 4B** is the smallest measurable package on disk (3.6 GB) and
+the second cheapest per step (**7.1 s**), landing at **28.4 s** an image in 4 steps;
+**Anima Turbo** is 4.0 GB and the cheapest per step (**4.6 s**), but at 8 steps it
+still needs 36.4 s an image — the *third* fastest, not the first; a small file is
+not a short wait. **`klein-base`** is the
 distilled `klein`'s non-distilled twin at the same size, and its 97.1 s against
 24.0 s is mostly the schedule, not the architecture — 20 steps instead of 4 — with
 a *lower* s/step than its distilled sibling (4.9 against 6.0). Z-Image Turbo — a
@@ -475,7 +479,7 @@ Local Image and Video Generation on an Apple M1 Max 64GB/
 ├── evidence/                   # the runs: pages, and the images/clips themselves
 │   ├── image-benchmark-*.md
 │   ├── video-benchmark-*.md
-│   ├── images/                 # 80 PNGs
+│   ├── images/                 # 88 PNGs
 │   └── videos/                 # 18 clips
 ├── reference/                  # machine-readable copies of every number
 ├── docs/

@@ -305,6 +305,7 @@ checks = [
     ("image-benchmark-anima.json", image_mean, 36.4),
     ("image-benchmark-klein-base.json", image_mean, 97.1),
     ("image-benchmark-zimage.json", image_mean, 95.8),
+    ("image-benchmark-bonsai.json", image_mean, 28.4),
     ("video-benchmark.json", clip_mean, 255.6),
 ]
 for name, fn, claimed in checks:
@@ -339,6 +340,7 @@ known = {
     "ernie-image-turbo-q8": 123.5, "qwen-image-4bit": 124.9,
     "flux3-klein-q8": 180.6,
     "iris-turbo-q8": 24.1, "boogu-turbo-q8": 160.8,
+    "bonsai-image-ternary-2bit": 28.4,
     "cogvideox-fun-1.5-5b-inp-q4": 247.7, "wan22-ti2v-5b-q8": 255.6,
     "cogvideox-fun-1.5-5b-inp-q8": 262.1,
 }
@@ -533,6 +535,7 @@ DISPLAY_NAMES = {
     "anima-turbo-q8": ["Anima Turbo", "anima-turbo"],
     "klein-base-q8": ["FLUX.2 klein 4B Base", "FLUX.2-klein-base-4B", "flux2-klein-base-4b", "flux-2-klein-base-4b"],
     "bonsai-image-ternary-2bit": ["Bonsai Image 4B", "bonsai-image-ternary"],
+    "bonsai-image-ternary-2bit": ["Bonsai Image 4B", "bonsai-image-ternary"],
     "iris-turbo-q8": ["Iris 3B Turbo", "Iris-3B", "iris-3b"],
     "boogu-turbo-q8": ["Boogu Image", "Boogu-Image"],
     "cogvideox-fun-1.5-5b-inp-q8": ["CogVideoX-Fun 5B", "CogVideoX-Fun-V1.5-5b-InP"],
@@ -588,15 +591,18 @@ LABELS = {
     "ernie-image-turbo-q8": ["ERNIE Image Turbo (q8)", "ernie-image-turbo-8bit"],
     "qwen-image-4bit": ["Qwen Image (mixed q4/q8)", "qwen-image-4bit"],
     "boogu-turbo-q8": ["Boogu Image Turbo (q8)", "boogu-image-turbo-mflux-q8"],
+    "bonsai-image-ternary-2bit": ["Bonsai Image 4B (ternary 2-bit)", "prism-ml/bonsai-image-ternary-4B-mlx-2bit"],
     "flux3-klein-q8": ["FLUX 3 Image Klein", "flux-3-image-klein-base"],
     "cogvideox-fun-1.5-5b-inp-q4": ["CogVideoX-Fun V1.5 5B (int4)", "CogVideoX-Fun V1.5 5B (q4)"],
     "cogvideox-fun-1.5-5b-inp-q8": ["CogVideoX-Fun V1.5 5B (int8)", "CogVideoX-Fun V1.5 5B (q8)"],
     "wan22-ti2v-5b-q8": ["Wan2.2 TI2V 5B (int8)", "Wan2.2-TI2V-5B (int8)"],
 }
 
-# Every profile the summary must carry. Bonsai is excluded on purpose: it has
-# never produced an image and the summary is a table of measured times.
-SKIP = {"bonsai-image-ternary-2bit"}
+# Every profile the summary must carry. Nothing is excluded any more: Bonsai was
+# the last hold-out, and it produced images once mlx-gen 0.41.1 shipped the
+# initializer fix (issue #22). A new exclusion here needs a reason in the comment
+# above it, because a silently skipped profile is a table that lies by omission.
+SKIP = set()
 
 profiles = set()
 for source in ("profiles/mflux-profiles.json", "profiles/video-profiles.json"):
@@ -698,8 +704,6 @@ for ref in sorted(pathlib.Path("reference").glob("image-benchmark*.json")):
 
 map_readme = pathlib.Path("docs/diagrams/model-map/README.md").read_text()
 for key, secs in sorted(timings.items()):
-    if key == "bonsai-image-ternary-2bit":
-        continue  # never produced an image; drawn without a bar
     if f"{secs} s" not in map_readme:
         problems.append(f"model-map/README.md does not quote {key}'s {secs} s")
 
@@ -707,7 +711,7 @@ if problems:
     print("\n".join(problems))
     sys.exit(1)
 print(f"SECURITY.md names all {len(restricted)} restricted profiles; "
-      f"model-map/README.md quotes all {len(timings) - 1} measured image times")
+      f"model-map/README.md quotes all {len(timings)} measured image times")
 PY
 
 step "12c. Index pages — every index names every document in the directory it indexes"
@@ -768,10 +772,11 @@ import json, pathlib, re, sys
 # A size claim - "smallest package", "largest image package" - is a statement
 # about the profiles/*.json numbers, and the smallest one was wrong in six
 # documents: Anima Turbo was called the smallest on disk in prose and on the
-# poster, while Bonsai Image is 3.6 GB against Anima's 4.0 GB. Bonsai is still
-# downloaded, so the claim could not be rescued by pretending it is not part of
-# the inventory - the honest scope is "smallest *measurable*", because Bonsai has
-# never produced an image and carries no timing row.
+# poster, while Bonsai Image is 3.6 GB against Anima's 4.0 GB. That was once
+# rescued by scoping the claim to "smallest *measurable*", because Bonsai had no
+# timing row. It has one now, so the scoped phrase is itself the stale claim this
+# step catches - a scope that was honest while a profile could not run stops being
+# honest the moment it does.
 #
 # The step is symmetric. It reads every smallest/largest claim in the prose and
 # the poster and compares the figure beside it with the data, so the day a new
@@ -821,9 +826,14 @@ DOCS = ["README.md", "README.tr.md", "SECURITY.md", "docs/reference/COMPARISON.m
         "docs/diagrams/model-map/README.md", "docs/diagrams/model-map/model-map.html"]
 
 # A floor on how many claims the step must find, so that a pattern that stops
-# matching fails instead of reporting success over an empty set. Nine is the
-# count when this was written; raising it is part of adding a size claim.
-MIN_CLAIMS = 9
+# matching fails instead of reporting success over an empty set. It was nine, and
+# it is seven because two claims were retired on purpose rather than lost: the
+# "smallest measurable package" sentence in COMPARISON.md and LICENSES.md described
+# Anima, whose smallest-ness only held while Bonsai had no timing row. Once Bonsai
+# was measured the sentence was wrong, and deleting it is the fix - not a pattern
+# that stopped matching. Raising this number is part of adding a size claim;
+# lowering it needs a note here saying which claim went and why.
+MIN_CLAIMS = 7
 
 # The figure is often bolded — "here at **20.3 GB**" — so the pattern has to step
 # over the emphasis markers. Without this the regex matched nothing, and the step

@@ -73,10 +73,11 @@ round, but the previous round of the same pair put the 8-bit 1.3 s ahead, so a
 ~5 % gap is run-to-run noise rather than a ranking. Choose between them on disk
 and memory, where the 4-bit wins: its weights are dequantised on the fly rather
 than narrowing the compute, so the saving is storage, not seconds.
-**Anima Turbo** is the smallest measurable package
-on disk (4.0 GB) and the cheapest per step (**4.6 s**), but at 8 steps it still
-needs 36.4 s an image, so it is the *third* fastest, not the first — a small file
-is not a short wait. **`klein-base` is the distilled `klein`'s non-distilled
+**Bonsai Image 4B** is the smallest measurable
+package on disk (3.6 GB) at **28.4 s** an image over 4 steps. **Anima Turbo**
+is 4.0 GB and the cheapest per step (**4.6 s**), but at 8 steps it still needs
+36.4 s an image, so it is the *third* fastest, not the first — a small file is
+not a short wait. **`klein-base` is the distilled `klein`'s non-distilled
 twin at the same size**, and its 97.1 s against 24.0 s is mostly the schedule,
 not the architecture: 20 steps instead of 4. Its s/step is *lower* than the
 distilled sibling's (4.9 against 6.0), so the difference is step count — read the
@@ -107,18 +108,15 @@ out clean on the latent models. The pixel-space row is the exception: Iris-3B
 Turbo's poster renders the headline but adds a clipped second line, and its hands
 are the least certain of the set — a real cost of dropping the VAE.
 
-One further mlx-gen image profile exists but carries **no timing row**, so it is
-named here rather than given a number this table cannot support:
-**`bonsai-image-ternary-2bit`** fails on stock `mlx-gen 0.38.0` because its
-initializer never builds `compiled_predict_cache`, which the generation path it
-inherits then reads, so every run raises `AttributeError` before the first step.
-The fix is not to call the parent initializer, since that would load standard
-FLUX.2 Klein components instead of Bonsai's packed transformer, but to create
-that one field in Bonsai's own initializer. A local patch produced 8/8 images;
-the row still has no timing here because the fix is not in a released wheel and
-no patched run is committed as evidence. The profile is correct and the fault is
-upstream, reported with the verified patch in
-[mlx-gen issue #22](https://github.com/lpalbou/mlx-gen/issues/22). Its settings
+The third mlx-gen image profile, **`bonsai-image-ternary-2bit`**, has a timing
+row of its own at **28.4 s/img** and is the smallest measured package here (3.6
+GB). It was unmeasurable until `mlx-gen 0.40.4`: on 0.38.0 its initializer never
+built `compiled_predict_cache`, which the generation path it inherits then reads,
+so every run raised `AttributeError` before the first step — the fault described
+and fixed in [mlx-gen issue #22](https://github.com/lpalbou/mlx-gen/issues/22).
+The released fix gives Bonsai the parent's shared config rather than the parent's
+initializer, which would have loaded standard FLUX.2 Klein components instead of
+Bonsai's packed transformer. Its settings
 and the patch are in
 [`docs/reference/PROFILES.md`](PROFILES.md).
 

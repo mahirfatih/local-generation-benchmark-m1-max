@@ -35,7 +35,7 @@ does not change the licence.
 | :--- | :--- | :--- | :--- | :--- |
 | `AbstractFramework/ernie-image-turbo-8bit` | `baidu/ERNIE-Image-Turbo` | **Apache-2.0** | yes | Inherited from the source model. |
 | `AbstractFramework/qwen-image-4bit` | `Qwen/Qwen-Image` | **Apache-2.0** | yes | Mixed q4/q8 saved weights; licence unchanged by the quant. |
-| `prism-ml/bonsai-image-ternary-4B-mlx-2bit` | `prism-ml/bonsai-image-ternary-4B-unpacked` | **Apache-2.0** | yes | Apache-2.0 like its base. It **does not run** on `mlx-gen 0.38.0`, but the licence is unaffected. |
+| `prism-ml/bonsai-image-ternary-4B-mlx-2bit` | `prism-ml/bonsai-image-ternary-4B-unpacked` | **Apache-2.0** | yes | Apache-2.0 like its base. It ran only from `mlx-gen 0.40.4`; the licence was never affected. |
 
 ## Video models (run by VideoX-Fun-mlx, and the Wan2.2 layer by mlx-gen)
 
@@ -67,9 +67,8 @@ Follow the base model.
 
 ## The Anima case — the cheapest file is the one you cannot ship
 
-Anima Turbo is the smallest measurable package on disk (4.0 GB) and has the cheapest
-step at 4.6 s/step, which makes it the obvious first choice until the licence is
-read.
+Anima Turbo is 4.0 GB and has the cheapest step at 4.6 s/step, which makes it the
+obvious first choice until the licence is read.
 The upstream model, `circlestone-labs/Anima`, is released under the **Circlestone
 Labs non-commercial licence**, and the MFlux-Community Q8 conversion inherits it
 unchanged — a community conversion cannot loosen the terms of what it converts.

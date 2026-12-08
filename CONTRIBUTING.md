@@ -57,10 +57,11 @@ figure on purpose must say it is old. The CHANGELOG and the dated `evidence/`
 run reports are exempt, because they record what the figures were on their date.
 
 **A number that was never measured must not look like one that was.** A profile
-setting is not a result: `bonsai-image-ternary-2bit` asks for 1024×1024 and has
-never produced a frame, so its row carries no `s/img` even though it names a size.
-Side by side in one column a measured row and an unmeasured one read alike, so say
-which is which **in the table itself**, not only in the prose around it — and when
+setting is not a result. Every profile here has now been measured, so this rule has
+no live example — but it had one: `bonsai-image-ternary-2bit` named 1024×1024 for
+months while producing no frame, so its row carried no `s/img`. If a profile ever
+stops running again, keep the size and mark it unmeasured, and say which is which
+**in the table itself**, not only in the prose around it — and when
 two rows were measured at different sizes **or step counts**, say why they differ,
 or the reader cannot tell a cheap model from a cheap measurement. `klein-base-q8`
 is measured at **20 steps** against its distilled sibling's 4, so its `s/img` is
