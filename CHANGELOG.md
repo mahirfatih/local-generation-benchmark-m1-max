@@ -35,6 +35,16 @@ date-based snapshots rather than semver releases.
   committed pages were corrected together; editing only the pages would have
   restored the sentence on the next run.
 
+### Added — a bar chart cannot point at the wrong model
+
+- **Step 10 counts bars against axis labels.** An `xychart-beta` with 11 values
+  and 10 labels renders perfectly and puts a value under the wrong model name.
+  `mmdc` cannot see it: the picture is valid, it just says something untrue.
+  The step now compares the counts and refuses a bar that is not a number, and it
+  was verified by deleting one bar and watching it fail. Taken from the
+  `mermaid-structure` check in a sibling project, which counts shapes for the same
+  reason; that project cannot render at all, where this one renders every block.
+
 ### Added — Bonsai Image is measured, and the tables stop excluding it
 
 - **`bonsai-image-ternary-2bit` has a timing row.** It was the last profile the

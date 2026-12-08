@@ -416,7 +416,27 @@ for path, body in blocks:
     if depth != 0:
         print(f"{path}: unbalanced subgraph/end (depth {depth})")
         bad += 1
-print(f"{len(blocks)} mermaid blocks checked for structure")
+        continue
+    # An xychart with a different number of bars than axis labels renders
+    # without complaint and puts a value under the wrong model. That is the one
+    # failure a real render cannot catch, because the picture it draws is valid
+    # and simply says something untrue.
+    bars = re.search(r"^\s*bar \[([^\]]*)\]", body, re.M)
+    if bars:
+        values = [v for v in bars.group(1).split(",") if v.strip()]
+        axis = re.search(r"^\s*x-axis \[([^\]]*)\]", body, re.M)
+        if axis:
+            labels = [v for v in axis.group(1).split(",") if v.strip()]
+            if len(values) != len(labels):
+                print(f"{path}: xychart has {len(values)} bars and {len(labels)} x-axis labels")
+                bad += 1
+        try:
+            for v in values:
+                float(v.strip().strip('"'))
+        except ValueError:
+            print(f"{path}: a bar is not a number: {bars.group(1)}")
+            bad += 1
+print(f"{len(blocks)} mermaid blocks checked for structure and bar/label counts")
 sys.exit(1 if bad else 0)
 PY
 # render check, only if mmdc and a browser are available
