@@ -35,6 +35,20 @@ date-based snapshots rather than semver releases.
   committed pages were corrected together; editing only the pages would have
   restored the sentence on the next run.
 
+### Fixed — the machine was described from memory, and wrong
+
+- **The READMEs said macOS 26.7.2 (25G332); the machine runs 27.2.1 (26B131).**
+  Neither the gate nor four hand-audits caught it, because nothing compares a
+  system fact with the system. The version was written down once and copied
+  forward through every edit since.
+- **The hardware table now names the whole machine.** It had machine, chip,
+  memory and OS; it gains the bandwidth (400 GB/s), the disk, the Python and
+  MLX versions, and the `mlx-gen`, `torch` and `transformers` versions that
+  actually produced the numbers. A timing is only as good as the machine under
+  it, and half that machine was missing.
+- **`ENVIRONMENT.md` gains the same table at its top.** It documented the stack
+  from Metal upward and never said whose Metal it was.
+
 ### Added — the documentation says which question each page answers
 
 - **`docs/README.md` is a map, not a list.** It now separates the folders by the

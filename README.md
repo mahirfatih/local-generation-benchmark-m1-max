@@ -141,16 +141,24 @@ flowchart TD
 
 | Item | Value |
 |---|---|
-| Machine | **Apple MacBook Pro (16-inch, 2021)**, model `MacBookPro18,2` |
-| Chip | **Apple M1 Max** (10-core CPU: 8P + 2E, 32-core GPU, 16-core Neural Engine) |
-| Memory | **64 GB** unified |
-| OS | **macOS 26.7.2** (build 25G332), arm64 |
+| Machine | **Apple MacBook Pro (16-inch, 2021)**, model `MacBookPro18,2`, Apple Silicon arm64 |
+| Chip | **Apple M1 Max** — 10-core CPU (8 performance + 2 efficiency), 32-core GPU, 16-core Neural Engine |
+| Memory | **64 GB** unified, 400 GB/s memory bandwidth |
+| Internal disk | 1.8 TB SSD, ~270 GB free |
+| OS | **macOS 27.2.1** (build 26B131), arm64 |
+| Python | **3.15.2** (CPython, Homebrew) |
+| Runtime | **MLX 0.32.4** / `mlx-metal` 0.32.4 over Metal |
+| `mlx-gen` | **0.41.1** — ships the `mflux-generate*` commands and `mlxgen` |
+| `torch` / `transformers` | 2.15.0 / 5.22.2 (pulled in by mlx-gen) |
 | Image tool | **mflux** — native-MLX diffusion CLI, one process per prompt |
 | Video tool | **VideoX-Fun-mlx** (CogVideoX-Fun), **mlx-gen** (Wan2.2) |
 | Measurement | PNG IHDR for images, **`ffprobe`** for clips |
+| Concurrency | **one GPU job at a time** — the harnesses refuse to start beside another |
 
 The exact model matters, so it is named rather than described — the 32-core GPU
-and 400 GB/s of memory bandwidth are what the timings below are against:
+and the 400 GB/s memory bandwidth are what the timings below are measured on.
+Nothing here is a full-disk benchmark: **every model runs from weights already on
+disk**, and no run downloads anything.
 
 - Apple's own specification: [support.apple.com/en-us/111901](https://support.apple.com/en-us/111901)
 - EveryMac's breakdown of this exact configuration:

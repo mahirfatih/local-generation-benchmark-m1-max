@@ -144,16 +144,24 @@ flowchart TD
 
 | Öğe | Değer |
 |---|---|
-| Makine | **Apple MacBook Pro (16-inch, 2021)**, model `MacBookPro18,2` |
-| Yonga | **Apple M1 Max** (10 çekirdek CPU: 8P + 2E, 32 çekirdek GPU, 16 çekirdek Neural Engine) |
-| Bellek | **64 GB** birleşik |
-| İşletim sistemi | **macOS 26.7.2** (build 25G332), arm64 |
+| Makine | **Apple MacBook Pro (16-inch, 2021)**, model `MacBookPro18,2`, Apple Silicon arm64 |
+| Yonga | **Apple M1 Max** — 10 çekirdek CPU (8 performans + 2 verimlilik), 32 çekirdek GPU, 16 çekirdek Neural Engine |
+| Bellek | **64 GB** birleşik, 400 GB/s bellek bant genişliği |
+| Dahili disk | 1.8 TB SSD, ~270 GB boş |
+| İşletim sistemi | **macOS 27.2.1** (build 26B131), arm64 |
+| Python | **3.15.2** (CPython, Homebrew) |
+| Çalışma zamanı | **MLX 0.32.4** / `mlx-metal` 0.32.4, Metal üzerinde |
+| `mlx-gen` | **0.41.1** — `mflux-generate*` komutlarını ve `mlxgen`'i getirir |
+| `torch` / `transformers` | 2.15.0 / 5.22.2 (mlx-gen ile geliyor) |
 | Görsel aracı | **mflux** — native-MLX difüzyon CLI'si, prompt başına bir süreç |
 | Video aracı | **VideoX-Fun-mlx** (CogVideoX-Fun), **mlx-gen** (Wan2.2) |
 | Ölçüm | Görsellerde PNG IHDR, kliplerde **`ffprobe`** |
+| Eşzamanlılık | **aynı anda tek GPU işi** — harness başka bir iş varsa başlamayı reddeder |
 
 Tam model önemli, o yüzden tarif edilmek yerine adıyla veriliyor — aşağıdaki
-süreler 32 çekirdekli GPU'ya ve 400 GB/s bellek bant genişliğine karşıdır:
+süreler 32 çekirdekli GPU'ya ve 400 GB/s bellek bant genişliğine karşıdır. Burada
+tam disk benchmark'ı yok: **her model diskte duran ağırlıklardan çalışır**, hiçbir
+koşu indirme yapmaz.
 
 - Apple'ın kendi spesifikasyonu: [support.apple.com/en-us/111901](https://support.apple.com/en-us/111901)
 - EveryMac'in bu tam konfigürasyonu:

@@ -7,6 +7,23 @@ different quantisation will move the seconds per image and per clip.
 Hardware is in the [README](../../README.md#hardware--software). This document is
 the software half: the stack, the install, and the four things people get wrong.
 
+## The machine
+
+Named rather than described, because a timing without the machine under it is
+not a measurement:
+
+| Item | Value |
+|---|---|
+| Machine | Apple MacBook Pro (16-inch, 2021), model `MacBookPro18,2`, arm64 |
+| Chip | Apple M1 Max — 10-core CPU (8P + 2E), 32-core GPU, 16-core Neural Engine |
+| Memory | 64 GB unified, 400 GB/s bandwidth |
+| Internal disk | 1.8 TB SSD |
+| OS | macOS 27.2.1 (build 26B131), arm64 |
+
+The chip is the reason the numbers are what they are: 32 GPU cores and the
+bandwidth above are the budget every second in this repository is spent from.
+Apple's own specification is [support.apple.com/en-us/111901](https://support.apple.com/en-us/111901).
+
 ## The stack, bottom to top
 
 ```text
