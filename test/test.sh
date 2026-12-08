@@ -164,7 +164,7 @@ import json, pathlib, sys
 # `--device cpu` without changing its declared device, the file would be lying.
 
 DEVICE_FLAGS = ("--device", "--cpu", "--gpu", "-d")
-problems, seen = [], 0
+problems, seen, declared = [], 0, []
 for source in ("profiles/mflux-profiles.json", "profiles/video-profiles.json"):
     for key, prof in json.loads(pathlib.Path(source).read_text())["generation_profiles"].items():
         seen += 1
@@ -172,6 +172,7 @@ for source in ("profiles/mflux-profiles.json", "profiles/video-profiles.json"):
         if device not in ("gpu", "cpu"):
             problems.append(f"{key}: device is {device!r}, expected 'gpu' or 'cpu'")
             continue
+        declared.append((key, device, prof.get("model")))
         invoke = prof.get("invoke") or []
         for arg in invoke:
             if str(arg) in DEVICE_FLAGS and device != "cpu":
@@ -181,10 +182,28 @@ for source in ("profiles/mflux-profiles.json", "profiles/video-profiles.json"):
 if seen < 14:
     problems.append(f"only {seen} profiles read; expected 14")
 
+# The table that answers "which models run on the GPU?" has to be in both
+# READMEs, not only in PROFILES.md: the question is asked at the front page, and
+# a one-line "see PROFILES" is not an answer to "why are they all GPU?".
+docs = {
+    "README.md": "What runs on the GPU",
+    "README.tr.md": "Neyin nerede çalıştığı",
+}
+for name, marker in docs.items():
+    text = pathlib.Path(name).read_text()
+    if marker not in text:
+        problems.append(f"{name}: no GPU/CPU section ({marker!r} missing)")
+        continue
+    section = text.split(marker, 1)[1][:4000]
+    absent = [name_ for name_, _d, _m in declared if name_ not in section]
+    if absent:
+        problems.append(f"{name}: GPU section does not name {len(absent)} profile(s): {', '.join(absent[:3])}")
+
 if problems:
     print("\n".join(problems))
     sys.exit(1)
-print(f"all {seen} profiles declare a device, and none contradicts its invoke")
+print(f"all {seen} profiles declare a device, none contradicts its invoke, "
+      f"and both READMEs name every one of them under GPU")
 PY
 
 step "4b. Profiles — a source link names the profile's own model"

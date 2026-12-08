@@ -181,7 +181,39 @@ Both layers are model-specific Python inference engines on Apple's
 | Video (CogVideoX) | **VideoX-Fun-mlx** — CogVideoX-Fun graph and sampler | MLX → Metal |
 | Measurement | `scripts/measure/*.py` — spawns the engine, times it, verifies the file | Python 3 stdlib |
 
-Exact versions this was measured on:
+### What runs on the GPU, and why nothing runs on the CPU
+
+**Every model here runs entirely on the GPU.** There is no CPU mode to switch to,
+no profile sets one, and no run in this repository used one.
+
+| Profiles | Tool | Device |
+| :--- | :--- | :--- |
+| `klein-q4`, `klein-q8`, `klein-base-q8`, `flux3-klein-q8`, `z-image-turbo-q4`, `anima-turbo-q8`, `iris-turbo-q8`, `boogu-turbo-q8` | mflux | GPU |
+| `bonsai-image-ternary-2bit`, `ernie-image-turbo-q8`, `qwen-image-4bit`, `wan22-ti2v-5b-q8` | mlx-gen | GPU |
+| `cogvideox-fun-1.5-5b-inp-q8`, `cogvideox-fun-1.5-5b-inp-q4` | VideoX-Fun-mlx | GPU |
+
+**Why it is all of them, and not a choice made per model.** The three engines
+above are MLX programs, and MLX puts its work on the GPU by default on Apple
+Silicon — `mx.default_device()` returns `Device(gpu, 0)` on this machine. No CLI
+here has a `--device` flag for a profile to pass, so the profiles could not
+select a CPU even if one were wanted. The difference between the rows above is
+**which tool drives the model**, not which processor runs it.
+
+**What does reach the CPU — and is therefore not in any timing's model share.**
+Prompt tokenisation, the wall-clock timer, file and PNG encoding, and `ffprobe`
+all sit outside MLX. The seconds in this repository are the model's.
+
+**The one thing that leaves the GPU is memory, not work.**
+`bonsai-image-ternary-2bit` offloads its 4-bit text encoder **after** prompt
+encoding so the denoising loop keeps only the transformer and VAE resident. The
+encoder ran on the GPU while it ran; the offload is a unified-memory decision,
+not a move to the CPU.
+
+Gate step 4d enforces this: a profile without a `device`, or one that declares
+`gpu` while its command line passes a device flag, fails the build. The
+reasoning in full is in [`PROFILES.md`](docs/reference/PROFILES.md#what-runs-on-the-gpu-and-what-does-not).
+
+### Exact versions this was measured on
 
 | Item | Value |
 |---|---|

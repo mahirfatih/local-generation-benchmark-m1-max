@@ -187,7 +187,39 @@ değildir:
 | Video (CogVideoX) | **VideoX-Fun-mlx** — CogVideoX-Fun grafiği ve sampler | MLX → Metal |
 | Ölçüm | `scripts/measure/*.py` — motoru ayağa kaldırır, süreyi ölçer, dosyayı doğrular | Python 3 standart kütüphanesi |
 
-Ölçümün yapıldığı sürümler:
+### Neyin nerede çalıştığı: GPU, ve neden hiçbiri CPU'da değil
+
+**Buradaki her model tamamen GPU'da çalışır.** Geçilecek bir CPU modu yok, hiçbir
+profil bir tane ayarlamıyor ve bu repodaki hiçbir koşu onu kullanmadı.
+
+| Profiller | Araç | Cihaz |
+| :--- | :--- | :--- |
+| `klein-q4`, `klein-q8`, `klein-base-q8`, `flux3-klein-q8`, `z-image-turbo-q4`, `anima-turbo-q8`, `iris-turbo-q8`, `boogu-turbo-q8` | mflux | GPU |
+| `bonsai-image-ternary-2bit`, `ernie-image-turbo-q8`, `qwen-image-4bit`, `wan22-ti2v-5b-q8` | mlx-gen | GPU |
+| `cogvideox-fun-1.5-5b-inp-q8`, `cogvideox-fun-1.5-5b-inp-q4` | VideoX-Fun-mlx | GPU |
+
+**Neden hepsi, ve neden bu model başına verilmiş bir karar değil.** Yukarıdaki üç
+motor da MLX programıdır ve MLX Apple Silicon'da işini varsayılan olarak GPU'ya
+verir — bu makinede `mx.default_device()` `Device(gpu, 0)` döner. Buradaki
+hiçbir CLI'da profilin geçebileceği bir `--device` bayrağı yok; yani CPU seçmek
+istenseydi bile profiller seçemezdi. Yukarıdaki satırlar arasındaki fark **modeli
+hangi aracın sürdüğüdür**, hangi işlemcinin çalıştırdığı değil.
+
+**CPU'ya düşen ne var — yani hiçbir sürenin model payına girmeyen.** Prompt
+tokenisation, duvar saati ölçümü, dosya ve PNG yazımı ve `ffprobe` MLX'in
+dışındadır. Bu repodaki saniyeler modelindir.
+
+**GPU'dan çıkan tek şey bellek, iş değil.** `bonsai-image-ternary-2bit` 4-bit metin
+kodlayıcısını prompt kodlamasından **sonra** offload eder ki denoising döngüsünde
+yalnızca transformer ve VAE kalsın. Kodlayıcı çalışırken GPU'daydı; offload bir
+birleşik-bellek kararıdır, CPU'ya taşınma değil.
+
+Kapı adımı 4d bunu zorunlu tutar: `device` alanı olmayan ya da `gpu` ilan edip
+komut satırında cihaz bayrağı geçen profil build'i düşürür. Ayrıntılı gerekçe
+[`PROFILES.md`](docs/reference/PROFILES.md#what-runs-on-the-gpu-and-what-does-not)
+içinde.
+
+### Ölçümün yapıldığı sürümler:
 
 | Öğe | Değer |
 |---|---|

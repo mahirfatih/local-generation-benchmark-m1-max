@@ -62,6 +62,15 @@ date-based snapshots rather than semver releases.
   `gpu` while its `invoke` passes a device flag, is a finding — verified by adding
   `--device` to Bonsai's template and watching it fail. The gate's own step count
   moved 23 → 24, and step 12f caught both READMEs still saying 23.
+- **The answer is on the front page, with its "why".** The first version of this
+  put the table only in `PROFILES.md` and left a one-line "see PROFILES" in the
+  README, which answers *what* and not *why*. Both READMEs now carry the table
+  under **Neyin nerede çalıştığı / What runs on the GPU**, inside the Environment
+  section: why it is all fourteen (MLX defaults to the GPU and no CLI here has a
+  device flag), what does reach the CPU (tokenisation, timing, PNG encoding,
+  `ffprobe` — not a model's share), and why Bonsai's text-encoder offload is a
+  memory decision rather than a CPU path. Step 4d fails if either README loses the
+  section or stops naming a profile inside it.
 
 ### Added — the documentation says which question each page answers
 
