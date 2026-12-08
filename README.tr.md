@@ -275,6 +275,14 @@ Görsel, native-MLX bir difüzyon aracı olan
 | [`boogu-image-turbo-mflux-q8`](https://huggingface.co/mflux-community/boogu-image-turbo-mflux-q8) (`boogu-turbo-q8`) | Apache-2.0 | 160.8 | 20.1 | 8 | 1024×1024 |
 | [`flux-3-image-klein-base-mflux-q8`](https://huggingface.co/mflux-community/flux-3-image-klein-base-mflux-q8) (`flux3-klein-q8`) | FLUX Kommunity | 180.6 | 11.3 | 16 | 1024×1024 |
 
+```mermaid
+xychart-beta horizontal
+    title "Görsel başına saniye (düşük daha iyi, model yüklemesi dahil)"
+    x-axis ["klein-q4", "klein-q8", "iris-turbo", "bonsai-image", "anima-turbo", "z-image-turbo-q4", "klein-base-q8", "ernie-image", "qwen-image", "boogu-turbo", "flux3-klein-q8"]
+    y-axis "saniye" 0 --> 200
+    bar [23.0, 24.0, 24.1, 28.4, 36.4, 95.8, 97.1, 123.5, 124.9, 160.8, 180.6]
+```
+
 Satırlar `s/görsel`'e göre, en hızlısı başta. Buradaki her satır **1024×1024**, yani
 kolon benzeri benzeriyle karşılaştırır. `ernie-image-turbo-q8` ile `qwen-image-4bit`
 **mlx-gen** üzerinden çalışır (mflux değil) ve ikisi de distile az-adımlı model
@@ -354,6 +362,14 @@ Video, CogVideoX-Fun V1.5 5B'yi süren
 süren [mlx-gen](https://github.com/lpalbou/mlx-gen) üzerinden çalışır.
 Prompt başına bir runner süreci, baştan sona zamanlanır ve her klip `ffprobe` ile
 doğrulanır — runner'ın log satırıyla değil, dosyayla.
+
+```mermaid
+xychart-beta horizontal
+    title "Klip başına saniye (düşük daha iyi, model yüklemesi dahil)"
+    x-axis ["cogvideox q4", "wan2.2", "cogvideox q8"]
+    y-axis "saniye" 0 --> 350
+    bar [247.7, 255.6, 262.1]
+```
 
 | Model (profil) | Lisans | s/klip | Çıktı | Kare | OK |
 | :--- | :--- | ---: | :--- | ---: | :---: |
