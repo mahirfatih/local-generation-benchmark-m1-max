@@ -219,7 +219,7 @@ komut satırında cihaz bayrağı geçen profil build'i düşürür. Ayrıntıl�
 [`PROFILES.md`](docs/reference/PROFILES.md#what-runs-on-the-gpu-and-what-does-not)
 içinde.
 
-### Ölçümün yapıldığı sürümler:
+### Ölçümün yapıldığı sürümler
 
 | Öğe | Değer |
 |---|---|
